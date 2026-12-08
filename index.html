@@ -2,376 +2,507 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Фонд «Червона нитка»</title>
-<meta name="claude:search" content="Три варіанти дизайну сайту благодійного фонду в червоно-білих кольорах: класичний, плакатний і з вишиванковим орнаментом. Кожен варіант — повна сторінка з меню, головним блоком, програмами допомоги, формою пожертви, звітністю та підвалом. Перемикайте варіанти вкладками вгорі.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Фонд Карпінських</title>
+<meta name="description" content="Благодійний фонд Карпінських, Стрий. Програма «Моя перша стипендія», фестиваль ораторського мистецтва, «Час казок» та інші проєкти для молоді та громади.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;800&family=Lora:ital,wght@0,500;0,700;1,500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /*
-VOICE: тепло й упевнено, без пафосу; фонд говорить людською мовою.
-IDEA: червона нитка, що зшиває людей; три способи її показати — збір-серце, плакат, вишивка.
-PICTURE: A — серце-шкала збору; B — нитка через увесь червоний плакат; C — ромб хрестиком.
-COLOUR and TYPE: білий + червоний #d7192d, глибокий вишневий для тексту; Golos Text, Unbounded, Lora.
-LAYOUT: вкладки варіантів зверху, кожен варіант — цілий сайт від меню до підвалу.
+VOICE: спокійно, впевнено, багато повітря; як продуктова сторінка, де продукт — люди.
+IDEA: червона нитка, що з'єднує Стрий; вона «прошивається» через перший екран.
+PICTURE: великий червоний перший екран з ниткою, далі цифри, що ростуть, і стрічка проєктів.
+COLOUR and TYPE: червоний #d7192d, білий, графіт #1d1d1f, світло-сірі смуги; Inter з тісним трекінгом.
+LAYOUT: одна довга сторінка, повноширинні смуги, контент до 1120px, липке скляне меню.
 */
 :root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#170b0c);--ink:light-dark(#2a0b0f,#fbeeee);--mute:light-dark(#6e4a4f,#c9a9ad);
- --red:light-dark(#d7192d,#ef3347);--red2:light-dark(#a80f20,#ff6b79);--tint:light-dark(#fdf0f1,#2a1214);
- --line:light-dark(#f1d3d6,#45222657);--onred:#ffffff;--deep:light-dark(#2a0b0f,#0d0506)}
+ --bg:light-dark(#ffffff,#000000);--alt:light-dark(#f5f5f7,#111113);--card:light-dark(#ffffff,#1c1c1e);
+ --ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383b);
+ --red:#d7192d;--redtxt:light-dark(#c3142a,#ff4d5e);--glass:light-dark(rgba(255,255,255,.72),rgba(22,22,23,.72))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
 a{color:inherit}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,5vw)}
-.band{padding-block:clamp(36px,5vw,72px)}
-h1,h2,h3{text-wrap:balance;margin:0;line-height:1.08}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.025em;line-height:1.06}
 p{margin:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:6px}
+.w{max-width:1120px;margin:0 auto;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(72px,10vw,140px)}
+.alt{background:var(--alt)}
+.eyebrow{color:var(--redtxt);font-weight:600;font-size:19px;margin-bottom:10px}
+.h2{font-size:clamp(36px,5.6vw,64px);font-weight:700}
+.sub{font-size:clamp(19px,2vw,24px);color:var(--mute);max-width:38em;margin-top:18px;line-height:1.4}
+.more{color:var(--redtxt);text-decoration:none;font-weight:500;white-space:nowrap}
+.more:hover{text-decoration:underline}
+.more::after{content:" ›"}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:transform .2s,background .2s}
+.pill:hover{transform:scale(1.03)}
+.pill.w2{background:#fff;color:var(--red)}
+.pill.gh{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffffa0}
 
-/* switcher */
-.sw{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff}
-.sw .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:10px}
-.sw b{font-weight:600;font-size:14px;opacity:.8;margin-right:auto}
-.sw nav{display:flex;flex-wrap:wrap;gap:6px}
-.sw a{text-decoration:none;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid #ffffff40;min-height:40px;display:inline-flex;align-items:center}
-.sw a[aria-current]{background:#fff;color:#2a0b0f;border-color:#fff}
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--glass)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.nav .w{display:flex;align-items:center;gap:20px;min-height:52px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;text-decoration:none;margin-right:auto;letter-spacing:-.01em}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--red);display:grid;place-items:center}
+.menu{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:14px}
+.menu a{text-decoration:none;color:var(--mute);transition:color .2s}
+.menu a:hover,.menu a.on{color:var(--ink)}
+.nav .pill{min-height:34px;padding:0 16px;font-size:14px}
+.burger{display:none;width:44px;height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
 
-/* shared bits */
-.nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-block:18px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;margin-right:auto}
-.nav ul{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:0;padding:0;font-size:15px}
-.nav ul a{text-decoration:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:var(--onred);font-weight:600;text-decoration:none}
-.btn.o{background:transparent;color:var(--red)}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
-.don{display:grid;gap:16px}
-.amts{display:flex;flex-wrap:wrap;gap:8px}
-.amts button{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.amts button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
-.don input{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.don .sum{font-size:15px;color:var(--mute)}
-.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--red);border-radius:inherit}
-.rep{width:100%;border-collapse:collapse;font-size:15px}
-.rep th,.rep td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}
-.rep td:last-child,.rep th:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.foot{font-size:14px}
-.foot .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;padding-block:40px}
-.foot h4{margin:0 0 8px;font-size:14px}
-.foot p{opacity:.85}
-.note{font-size:13px;color:var(--mute)}
-.v[hidden]{display:none}
-
-/* ===== A: Класика ===== */
-.A .top{border-bottom:1px solid var(--line)}
-.A .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px);align-items:center}
-.A h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(32px,4.6vw,52px);letter-spacing:-.01em}
-.A h1 span{display:block;color:var(--red)}
-.A .lead{font-size:18px;color:var(--mute);max-width:34em;margin-block:18px 26px}
-.A .acts{display:flex;flex-wrap:wrap;gap:10px}
-.A .heart{position:relative;aspect-ratio:1;max-width:460px;width:100%;justify-self:center}
-.A .heart svg{width:100%;height:100%}
-.A .goal{position:absolute;inset:auto 0 12% 0;text-align:center;color:#fff}
-.A .goal strong{display:block;font-family:Unbounded,sans-serif;font-size:clamp(26px,3.4vw,38px);font-variant-numeric:tabular-nums}
-.A .goal small{font-size:14px;opacity:.92}
-.A .card{border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:10px;align-content:start}
-.A .card .ic{width:48px;height:48px;border-radius:14px;background:var(--tint);display:grid;place-items:center;color:var(--red)}
-.A h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:clamp(24px,3vw,34px);margin-bottom:24px}
-.A h3{font-size:19px}
-.A .card p{color:var(--mute);font-size:15px}
-.A .split{background:var(--tint)}
-.A .split .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px}
-.A .foot{background:var(--red);color:#fff}
-
-/* ===== B: Плакат ===== */
-.B{--bred:#d7192d}
-.B .poster{background:var(--bred);color:#fff;position:relative;overflow:hidden}
-.B .poster .nav ul a,.B .poster .logo{color:#fff}
-.B .poster .btn{background:#fff;color:var(--bred);border-color:#fff}
-.B .poster .btn.o{background:transparent;color:#fff}
-.B .ph{position:relative;z-index:1;padding-block:clamp(24px,5vw,72px) clamp(40px,7vw,96px);display:grid;gap:22px}
-.B h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(46px,10vw,132px);line-height:.95;letter-spacing:-.02em;max-width:9ch}
-.B .ph p{font-size:clamp(17px,1.6vw,20px);max-width:30em}
-.B .thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.B .thread path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:2400;stroke-dashoffset:2400;animation:sew 3.2s ease-out .2s forwards}
+/* hero */
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden;margin-top:-53px;padding-top:53px}
+.hero .w{position:relative;z-index:2;text-align:center;padding-block:clamp(90px,14vw,170px) clamp(110px,15vw,190px)}
+.hero h1{font-size:clamp(52px,10.5vw,128px);font-weight:800;letter-spacing:-.045em;line-height:.95}
+.hero .lead{font-size:clamp(20px,2.4vw,28px);font-weight:500;max-width:28em;margin:24px auto 34px;opacity:.95;line-height:1.3}
+.hero .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.hero .in{will-change:transform,opacity}
+.thread{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.thread path{fill:none;stroke:#fff;stroke-linecap:round}
+.thread .t1{stroke-width:2.5;opacity:.9;stroke-dasharray:3000;stroke-dashoffset:3000;animation:sew 3.4s cubic-bezier(.6,.1,.2,1) .3s forwards}
+.thread .t2{stroke-width:1.2;opacity:.35;stroke-dasharray:3000;stroke-dashoffset:3000;animation:sew 4.2s cubic-bezier(.6,.1,.2,1) .8s forwards}
 @keyframes sew{to{stroke-dashoffset:0}}
-.B .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));border-bottom:2px solid var(--ink)}
-.B .facts div{padding:28px 20px 28px 0;border-right:2px solid var(--ink)}
-.B .facts div:last-child{border-right:0}
-.B .facts strong{display:block;font-family:Unbounded,sans-serif;font-size:clamp(30px,4vw,48px);color:var(--red);font-variant-numeric:tabular-nums}
-.B h2{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(28px,4vw,48px);margin-bottom:28px}
-.B .prog{display:grid;gap:0}
-.B .prog a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:22px 0;border-top:2px solid var(--ink);text-decoration:none}
-.B .prog a:last-child{border-bottom:2px solid var(--ink)}
-.B .prog h3{font-size:clamp(20px,2.4vw,28px)}
-.B .prog p{color:var(--mute);font-size:15px;margin-top:4px}
-.B .prog .arr{width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:22px;transition:transform .2s}
-.B .prog a:hover .arr{transform:translateX(6px)}
-.B .give{background:var(--deep);color:#fff}
-.B .give .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:40px;align-items:center}
-.B .give h2{color:#fff}
-.B .give .amts button{background:transparent;color:#fff;border-color:#ffffff40}
-.B .give .amts button[aria-pressed=true]{background:var(--bred);border-color:var(--bred)}
-.B .give input{background:transparent;color:#fff;border-color:#ffffff40}
-.B .give .sum{color:#ffffffb0}
-.B .give .btn{background:var(--bred);border-color:var(--bred)}
-.B .foot{border-top:8px solid var(--red)}
+.hero .rise{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+.hero .rise:nth-child(2){animation-delay:.12s}.hero .rise:nth-child(3){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
 
-/* ===== C: Вишиванка ===== */
-.C{font-family:"Golos Text",sans-serif}
-.C .orn{height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='%23d7192d'%3E%3Cpath d='M28 2l12 12-12 12-12-12z'/%3E%3Cpath d='M0 12h4v4H0zM8 12h4v4H8zM44 12h4v4h-4zM52 12h4v4h-4z'/%3E%3C/g%3E%3Cpath d='M28 8l6 6-6 6-6-6z' fill='%23fff'/%3E%3C/svg%3E") repeat-x center/56px 28px}
-.C .hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center}
-.C h1{font-family:Lora,serif;font-weight:700;font-size:clamp(34px,4.8vw,54px)}
-.C h1 em{color:var(--red);font-style:italic;font-weight:500}
-.C .lead{font-size:18px;color:var(--mute);max-width:32em;margin-block:18px 26px}
-.C .stitch{aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
-.C .stitch svg{width:100%;height:100%}
-.C h2{font-family:Lora,serif;font-size:clamp(26px,3.4vw,40px);margin-bottom:26px}
-.C .tile{display:grid;gap:10px;padding-top:18px;border-top:3px solid var(--red)}
-.C .tile h3{font-family:Lora,serif;font-size:22px}
-.C .tile p{color:var(--mute);font-size:15px}
-.C .story{background:var(--red);color:#fff}
-.C .story .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
-.C .story blockquote{margin:0;font-family:Lora,serif;font-style:italic;font-size:clamp(20px,2.4vw,28px);line-height:1.35;max-width:36em}
-.C .story cite{display:block;margin-top:12px;font:15px "Golos Text",sans-serif;opacity:.9}
-.C .story .q{font-family:Lora,serif;font-size:96px;line-height:.6}
-.C .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:48px}
-.C .box{border:2px solid var(--red);border-radius:4px;padding:26px}
-.C .foot{background:var(--deep);color:#fff}
+/* mission: words light up on scroll */
+.mission p{font-size:clamp(30px,4.6vw,56px);font-weight:700;line-height:1.12;letter-spacing:-.03em;max-width:20em}
+.mission span{color:var(--line);transition:color .35s}
+.mission span.lit{color:var(--ink)}
+.mission span.red.lit{color:var(--redtxt)}
 
-@media(max-width:760px){.A .hero,.C .hero{grid-template-columns:1fr}.A .heart,.C .stitch{max-width:320px}.C .story .wrap{grid-template-columns:1fr}.B .facts div{border-right:0;border-bottom:2px solid var(--ink)}.B .facts div:last-child{border-bottom:0}.nav ul{order:3;width:100%}}
-@media(prefers-reduced-motion:reduce){.B .thread path{animation:none;stroke-dashoffset:0}*{transition:none!important}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:40px 24px;margin-top:64px}
+.stat b{display:block;font-size:clamp(56px,7vw,88px);font-weight:800;letter-spacing:-.045em;line-height:1;color:var(--redtxt);font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:10px;color:var(--mute);font-size:17px;max-width:16em}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
+.about .txt{display:grid;gap:18px;font-size:19px;color:var(--mute)}
+.about .txt strong{color:var(--ink);font-weight:600}
+.dirs{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0}
+.dirs li{display:flex;gap:14px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);font-size:18px;font-weight:500}
+.dirs li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);flex:none;transform:translateY(-2px)}
+
+/* scholarship */
+.sch{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,80px);align-items:center;margin-top:56px}
+.big{background:var(--red);color:#fff;border-radius:28px;padding:clamp(32px,4vw,52px);display:grid;gap:10px;aspect-ratio:1/1;align-content:end;position:relative;overflow:hidden;max-width:100%}
+.big b{font-size:clamp(88px,14vw,168px);font-weight:800;letter-spacing:-.06em;line-height:.85;font-variant-numeric:tabular-nums}
+.big span{font-size:20px;font-weight:500;max-width:14em}
+.big svg{position:absolute;top:-10%;right:-15%;width:80%;opacity:.25}
+.bars{display:grid;gap:18px}
+.bar{display:grid;gap:8px}
+.bar div{display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.bar div b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar i{display:block;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i em{display:block;height:100%;border-radius:inherit;background:var(--red);width:var(--v);transform-origin:left;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.bars.wait .bar i em{transform:scaleX(0)}
+.bars small{color:var(--mute);font-size:14px}
+
+/* carousel */
+.rail-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px}
+.arrows{display:flex;gap:10px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--alt);color:var(--ink);font-size:20px;cursor:pointer;transition:background .2s}
+.alt .arrows button{background:var(--card)}
+.arrows button:hover{background:var(--line)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(80vw,340px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:40px max(22px,calc((100vw - 1120px)/2 + 22px)) 24px;scrollbar-width:none;scroll-padding-inline:max(22px,calc((100vw - 1120px)/2 + 22px))}
+.rail::-webkit-scrollbar{display:none}
+.tile{scroll-snap-align:start;border-radius:24px;padding:30px;min-height:420px;display:flex;flex-direction:column;gap:12px;text-decoration:none;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.tile:hover{transform:scale(1.015)}
+.tile small{font-size:13px;font-weight:600;opacity:.8}
+.tile h3{font-size:28px;font-weight:700}
+.tile p{font-size:16px;opacity:.85}
+.tile .go{margin-top:auto;font-weight:600;font-size:15px}
+.tile.r{background:var(--red);color:#fff}
+.tile.k{background:#1d1d1f;color:#fff}
+.tile.l{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line) inset}
+.tile .mark{position:absolute;right:-30px;bottom:-30px;width:180px;height:180px;opacity:.18}
+
+/* news */
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin-top:48px}
+.post{background:var(--card);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:10px;text-decoration:none;box-shadow:0 0 0 1px var(--line) inset;transition:transform .3s,box-shadow .3s}
+.post:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--line) inset,0 18px 40px rgba(0,0,0,.08)}
+.post .tag{font-size:13px;font-weight:600;color:var(--redtxt)}
+.post h3{font-size:22px;font-weight:700}
+.post p{color:var(--mute);font-size:16px}
+.post .more{margin-top:auto;padding-top:8px}
+.post.lead{grid-column:1/-1;background:var(--red);color:#fff;box-shadow:none;padding:clamp(28px,4vw,48px)}
+.post.lead h3{font-size:clamp(28px,3.6vw,42px)}
+.post.lead p,.post.lead .tag{color:#ffffffd0}
+.post.lead .more{color:#fff}
+
+/* gallery */
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:48px}
+.alb{aspect-ratio:4/3;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:#fff;position:relative;overflow:hidden;max-width:100%;transition:transform .3s}
+.alb:hover{transform:scale(1.02)}
+.alb b{font-size:18px;line-height:1.2;position:relative}
+.alb span{font-size:13px;opacity:.85;position:relative;margin-top:4px;font-variant-numeric:tabular-nums}
+
+/* reports */
+.reps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:48px}
+.rep{border-radius:22px;padding:30px;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;display:grid;gap:8px;text-decoration:none}
+.rep b{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--redtxt)}
+.rep p{color:var(--mute);font-size:16px}
+
+/* join */
+.join{background:#1d1d1f;color:#f5f5f7}
+.join .eyebrow{color:#ff4d5e}
+.join .sub{color:#a1a1a6}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;margin-top:56px}
+.way{border-radius:22px;padding:30px;background:#2c2c2e;display:grid;gap:10px;align-content:start}
+.way h3{font-size:24px}
+.way p{color:#c7c7cc;font-size:16px}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:40px}
+.mail code{font:600 clamp(20px,2.6vw,28px) Inter,sans-serif;letter-spacing:-.02em;user-select:all;overflow-wrap:anywhere}
+.copy{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+
+/* contacts */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);margin-top:48px}
+.kv{display:grid;gap:0}
+.kv div{display:grid;gap:4px;padding:18px 0;border-top:1px solid var(--line)}
+.kv span{font-size:14px;color:var(--mute)}
+.kv a,.kv p{font-size:20px;font-weight:500;text-decoration:none;white-space:nowrap}
+.socials{display:grid;gap:14px;align-content:start}
+.soc{display:flex;align-items:center;gap:18px;padding:22px 24px;border-radius:22px;text-decoration:none;color:#fff;transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.soc:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.soc svg{width:40px;height:40px;flex:none}
+.soc b{display:block;font-size:20px}
+.soc span{font-size:15px;opacity:.85}
+.soc .arr{margin-left:auto;font-size:22px;transition:transform .3s}
+.soc:hover .arr{transform:translateX(4px)}
+.ig{background:linear-gradient(135deg,#f58529,#dd2a7b 45%,#8134af 75%,#515bd4)}
+.fb{background:#1877f2}
+
+/* footer */
+footer{background:var(--alt);color:var(--mute);font-size:13px}
+footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;padding-block:28px}
+footer nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+.fsoc{display:flex;gap:10px}
+.fsoc a{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;color:var(--ink)}
+.fsoc svg{width:18px;height:18px}
+
+/* reveal: only blocks below the first screen get this class from the script */
+.pre{opacity:0;transform:translateY(36px)}
+.shown{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+
+@media(max-width:860px){
+ .menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);padding:8px max(22px,env(safe-area-inset-left,0px)) 18px;border-bottom:1px solid var(--line)}
+ .menu.open{display:flex}
+ .menu a{display:block;padding:14px 0;font-size:20px;color:var(--ink);border-bottom:1px solid var(--line)}
+ .burger{display:grid;place-items:center}
+ .about,.sch,.contact{grid-template-columns:1fr}
+ .big{aspect-ratio:auto;min-height:300px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .thread path{stroke-dashoffset:0}.pre{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
 
-<div class="sw"><div class="wrap">
- <b>Варіанти дизайну</b>
- <nav aria-label="Варіанти">
-  <a href="#klasyka">A · Класичний</a>
-  <a href="#plakat">B · Плакат</a>
-  <a href="#vyshyvka">C · Вишиванка</a>
- </nav>
-</div></div>
+<header class="nav">
+ <div class="w">
+  <a class="brand" href="#top"><i><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-9-5.3-9-11.5A5 5 0 0 1 12 6.6a5 5 0 0 1 9 2.9C21 15.7 12 21 12 21z" fill="#fff"/></svg></i>Фонд Карпінських</a>
+  <ul class="menu" id="menu">
+   <li><a href="#about">Про нас</a></li>
+   <li><a href="#projects">Проєкти</a></li>
+   <li><a href="#news">Новини</a></li>
+   <li><a href="#gallery">Галерея</a></li>
+   <li><a href="#reports">Звіти</a></li>
+   <li><a href="#contacts">Контакти</a></li>
+  </ul>
+  <a class="pill" href="#join">Долучитися</a>
+  <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+ </div>
+</header>
 
-<!-- ================= A ================= -->
-<main class="v A" id="v-klasyka">
- <header class="top"><div class="wrap nav">
-  <a class="logo" href="#klasyka"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--red)"/><path d="M17 25s-8-4.6-8-10a4.4 4.4 0 0 1 8-2.6A4.4 4.4 0 0 1 25 15c0 5.4-8 10-8 10z" fill="#fff"/></svg>Червона нитка</a>
-  <ul><li><a href="#klasyka">Про фонд</a></li><li><a href="#klasyka">Програми</a></li><li><a href="#klasyka">Звіти</a></li><li><a href="#klasyka">Контакти</a></li></ul>
-  <a class="btn" href="#klasyka">Допомогти</a>
- </div></header>
+<main id="top">
+<section class="hero" id="hero">
+ <svg class="thread" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path class="t1" d="M-40 640C160 600 230 420 380 450S520 700 700 640 820 330 980 300 1150 420 1260 360"/>
+  <path class="t2" d="M-40 200C140 260 260 120 420 160S600 360 780 300 980 120 1260 170"/>
+ </svg>
+ <div class="w in" id="heroIn">
+  <h1 class="rise">Разом для Стрия</h1>
+  <p class="lead rise">Ми мріємо про Україну, де благодійність більше не потрібна. Тому інвестуємо в молодь, освіту й рідне місто.</p>
+  <div class="acts rise"><a class="pill w2" href="#scholarship">Моя перша стипендія</a><a class="pill gh" href="#join">Маєте ідею для Стрия?</a></div>
+ </div>
+</section>
 
- <section class="band"><div class="wrap hero">
+<section class="band mission" id="mission">
+ <div class="w">
+  <p data-words>Ми перейшли від разової допомоги до підтримки людей. Інвестуємо в <em class="red">наступне покоління,</em> щоб громада стала сильною і більше не потребувала благодійності.</p>
+  <div class="stats">
+   <div class="stat"><b data-count="191">191</b><span>стипендіат у програмі «Моя перша стипендія» після XIII набору</span></div>
+   <div class="stat"><b data-count="14">14</b><span>урочистих нагороджень стипендіатів з 2017 року</span></div>
+   <div class="stat"><b data-count="9">9</b><span>фестивалів ораторського мистецтва серед підлітків</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="about">
+ <div class="w about">
   <div>
-   <h1>Допомагаємо тим, <span>кому зараз найважче</span></h1>
-   <p class="lead">Збираємо кошти на ліки, реабілітацію та теплі речі для родин, які втратили дім. Кожну гривню показуємо у звіті.</p>
-   <div class="acts"><a class="btn" href="#klasyka">Зробити внесок</a><a class="btn o" href="#klasyka">Стати волонтером</a></div>
+   <p class="eyebrow">Про нас</p>
+   <h2 class="h2">Родина, яка повернулася додому.</h2>
+   <ul class="dirs">
+    <li>Освіта й патріотичне виховання молоді</li>
+    <li>Спорт і здоровий спосіб життя</li>
+    <li>Мистецтво та культура</li>
+    <li>Адресна допомога людям у скруті та військовим</li>
+    <li>Цифрова інфраструктура міста</li>
+    <li>Соціально відповідальний бізнес</li>
+   </ul>
   </div>
-  <div class="heart">
-   <svg viewBox="0 0 200 200" aria-label="Зібрано 62% від мети">
-    <defs>
-     <clipPath id="hc"><path d="M100 178S18 128 18 70a42 42 0 0 1 82-13 42 42 0 0 1 82 13c0 58-82 108-82 108z"/></clipPath>
-     <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef3347"/><stop offset="1" stop-color="#a80f20"/></linearGradient>
-    </defs>
-    <path d="M100 178S18 128 18 70a42 42 0 0 1 82-13 42 42 0 0 1 82 13c0 58-82 108-82 108z" fill="var(--tint)" stroke="var(--red)" stroke-width="3"/>
-    <rect x="0" y="76" width="200" height="124" fill="url(#hg)" clip-path="url(#hc)"/>
-    <path d="M0 76q25-8 50 0t50 0 50 0 50 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" clip-path="url(#hc)"/>
-    <ellipse cx="62" cy="58" rx="14" ry="8" fill="#fff" opacity=".55" transform="rotate(-30 62 58)"/>
-   </svg>
-   <div class="goal"><strong>1 240 000 ₴</strong><small>з 2 000 000 ₴ на реабілітаційний центр</small></div>
+  <div class="txt">
+   <p>Родина Карпінських народилася і виросла у <strong>Стрию</strong>. Ми багато подорожували, вчилися й працювали в різних місцях, але завжди поверталися додому з новими знаннями та ідеями.</p>
+   <p>Колись ми допомагали грошима, ліками та їжею. Та людей, які потребували допомоги, ставало більше, і ми зрозуміли: тимчасова підтримка не розв'язує причин. Тож ми почали <strong>інвестувати в молодь</strong>, щоб вона ставала самостійною.</p>
+   <p>Наша мета — щоб Стрий став сучасним європейським містом з якісною освітою, медициною, фахівцями та зеленими просторами.</p>
+   <p><a class="more" href="https://karpinskyy.foundation/en/about-us/" target="_blank" rel="noopener">Повна історія фонду</a></p>
   </div>
- </div></section>
+ </div>
+</section>
 
- <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Наші програми</h2>
-  <div class="grid3">
-   <article class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V5h8v3M12 11v6M9 14h6"/></svg></div><h3>Ліки та лікування</h3><p>Оплачуємо операції й закуповуємо препарати для дітей і людей похилого віку.</p></article>
-   <article class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></div><h3>Дах над головою</h3><p>Допомагаємо з тимчасовим житлом і ремонтом для родин, що втратили дім.</p></article>
-   <article class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></div><h3>Реабілітація</h3><p>Протези, фізіотерапія та психологічна підтримка після поранень.</p></article>
-  </div>
- </div></section>
-
- <section class="band split"><div class="wrap">
-  <div>
-   <h2>Підтримати фонд</h2>
-   <form class="don" data-don>
-    <div class="amts" role="group" aria-label="Сума"></div>
-    <label for="a-own" class="note">Або власна сума, ₴</label>
-    <input id="a-own" inputmode="numeric" placeholder="Наприклад, 300">
-    <p class="sum" aria-live="polite"></p>
-    <button class="btn" type="submit">Перейти до оплати</button>
-   </form>
-  </div>
-  <div>
-   <h2>Куди пішли кошти</h2>
-   <table class="rep"><thead><tr><th>Напрям</th><th>Листопад</th></tr></thead><tbody>
-    <tr><td>Ліки та лікування</td><td>412 300 ₴</td></tr>
-    <tr><td>Тимчасове житло</td><td>268 900 ₴</td></tr>
-    <tr><td>Реабілітація</td><td>355 100 ₴</td></tr>
-    <tr><td>Адміністрування</td><td>41 700 ₴</td></tr>
-   </tbody></table>
-  </div>
- </div></section>
-
- <footer class="foot"><div class="wrap">
-  <div><h4>Червона нитка</h4><p>Благодійний фонд. Київ, вул. Прикладна, 1</p></div>
-  <div><h4>Контакти</h4><p>hello@example.org<br>+380 00 000 00 00</p></div>
-  <div><h4>Реквізити</h4><p>ЄДРПОУ 00000000<br>IBAN UA00 0000 0000 0000</p></div>
- </div></footer>
-</main>
-
-<!-- ================= B ================= -->
-<main class="v B" id="v-plakat" hidden>
- <section class="poster">
-  <svg class="thread" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 560C180 520 260 300 420 340s120 260 300 200 140-300 300-330 120 120 240 80"/></svg>
-  <div class="wrap nav" style="position:relative;z-index:2">
-   <a class="logo" href="#plakat"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#fff"/><path d="M15 22s-7-4-7-9a3.8 3.8 0 0 1 7-2.2A3.8 3.8 0 0 1 22 13c0 5-7 9-7 9z" fill="#d7192d"/></svg>Червона нитка</a>
-   <ul><li><a href="#plakat">Про нас</a></li><li><a href="#plakat">Збори</a></li><li><a href="#plakat">Звіти</a></li><li><a href="#plakat">Контакти</a></li></ul>
-  </div>
-  <div class="wrap ph">
-   <h1>Разом ми сильніші</h1>
-   <p>Фонд, який з’єднує тих, хто може допомогти, з тими, кому потрібна допомога. Швидко, чесно, з відкритими звітами.</p>
-   <div class="acts" style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#plakat">Задонатити</a><a class="btn o" href="#plakat">Активні збори</a></div>
-  </div>
- </section>
-
- <section class="wrap"><div class="facts">
-  <div><strong>14 800</strong>людей отримали допомогу</div>
-  <div><strong>320</strong>волонтерів по всій країні</div>
-  <div><strong>96%</strong>коштів іде на програми</div>
- </div></section>
-
- <section class="band"><div class="wrap">
-  <h2>Активні збори</h2>
-  <div class="prog">
-   <a href="#plakat"><div><h3>Генератори для лікарень Харківщини</h3><p>Зібрано 380 000 з 600 000 ₴</p><div class="meter" style="margin-top:10px;max-width:420px"><i style="width:63%"></i></div></div><span class="arr">→</span></a>
-   <a href="#plakat"><div><h3>Протез для Андрія, 24 роки</h3><p>Зібрано 910 000 з 1 100 000 ₴</p><div class="meter" style="margin-top:10px;max-width:420px"><i style="width:83%"></i></div></div><span class="arr">→</span></a>
-   <a href="#plakat"><div><h3>Зимові набори для 500 родин</h3><p>Зібрано 145 000 з 400 000 ₴</p><div class="meter" style="margin-top:10px;max-width:420px"><i style="width:36%"></i></div></div><span class="arr">→</span></a>
-  </div>
- </div></section>
-
- <section class="band give"><div class="wrap">
-  <div><h2>Кожна гривня — це крок</h2><p style="color:#ffffffc0;max-width:28em">Оберіть суму або впишіть свою. Ви можете зробити внесок разовим або щомісячним.</p></div>
-  <form class="don" data-don>
-   <div class="amts" role="group" aria-label="Сума"></div>
-   <label for="b-own" class="sum">Власна сума, ₴</label>
-   <input id="b-own" inputmode="numeric" placeholder="Наприклад, 300">
-   <p class="sum" aria-live="polite"></p>
-   <button class="btn" type="submit">Задонатити</button>
-  </form>
- </div></section>
-
- <footer class="foot"><div class="wrap">
-  <div><h4>Червона нитка</h4><p>Благодійний фонд з 2022 року</p></div>
-  <div><h4>Пишіть нам</h4><p>hello@example.org</p></div>
-  <div><h4>Соцмережі</h4><p>Instagram · Telegram · Facebook</p></div>
- </div></footer>
-</main>
-
-<!-- ================= C ================= -->
-<main class="v C" id="v-vyshyvka" hidden>
- <div class="orn" aria-hidden="true"></div>
- <header class="wrap nav">
-  <a class="logo" href="#vyshyvka"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l14 14-14 14L2 16z" fill="var(--red)"/><path d="M16 9l7 7-7 7-7-7z" fill="var(--bg)"/><path d="M16 13l3 3-3 3-3-3z" fill="var(--red)"/></svg><span style="font-family:Lora,serif;font-size:19px">Червона нитка</span></a>
-  <ul><li><a href="#vyshyvka">Історія</a></li><li><a href="#vyshyvka">Що робимо</a></li><li><a href="#vyshyvka">Звітність</a></li><li><a href="#vyshyvka">Контакти</a></li></ul>
-  <a class="btn" href="#vyshyvka">Підтримати</a>
- </header>
-
- <section class="band"><div class="wrap hero">
-  <div>
-   <h1>Кожен стібок <em>має значення</em></h1>
-   <p class="lead">Як нитка у вишиванці, кожна пожертва тримає ціле полотно. Ми допомагаємо людям у громадах, лікарням і переселенцям.</p>
-   <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#vyshyvka">Зробити внесок</a><a class="btn o" href="#vyshyvka">Наша історія</a></div>
-  </div>
-  <div class="stitch"><svg id="stitch" viewBox="0 0 220 220" role="img" aria-label="Ромбовий орнамент, вишитий хрестиком"></svg></div>
- </div></section>
-
- <div class="orn" aria-hidden="true"></div>
-
- <section class="band"><div class="wrap">
-  <h2>Що ми робимо</h2>
-  <div class="grid3">
-   <article class="tile"><h3>Громадам</h3><p>Обладнуємо пункти незламності, школи й амбулаторії у селах.</p></article>
-   <article class="tile"><h3>Лікарням</h3><p>Купуємо апаратуру й витратні матеріали за запитом лікарів.</p></article>
-   <article class="tile"><h3>Переселенцям</h3><p>Продуктові набори, одяг і допомога з пошуком роботи.</p></article>
-  </div>
- </div></section>
-
- <section class="band story"><div class="wrap">
-  <span class="q" aria-hidden="true">“</span>
-  <blockquote>Тут розповідь людини, якій допоміг фонд: кілька речень про те, що змінилося. Підставте справжню історію з дозволу героя.<cite>Ім’я, місто</cite></blockquote>
- </div></section>
-
- <section class="band"><div class="wrap two">
-  <div class="box">
-   <h2 style="font-size:28px;margin-bottom:18px">Зробити внесок</h2>
-   <form class="don" data-don>
-    <div class="amts" role="group" aria-label="Сума"></div>
-    <label for="c-own" class="note">Власна сума, ₴</label>
-    <input id="c-own" inputmode="numeric" placeholder="Наприклад, 300">
-    <p class="sum" aria-live="polite"></p>
-    <button class="btn" type="submit">Підтримати</button>
-   </form>
-  </div>
-  <div>
-   <h2 style="font-size:28px;margin-bottom:18px">Звітність за рік</h2>
-   <div style="display:grid;gap:16px">
-    <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Громади</span><b style="white-space:nowrap">4,1 млн ₴</b></div><div class="meter"><i style="width:46%"></i></div></div>
-    <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Лікарні</span><b style="white-space:nowrap">2,9 млн ₴</b></div><div class="meter"><i style="width:32%"></i></div></div>
-    <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Переселенці</span><b style="white-space:nowrap">1,6 млн ₴</b></div><div class="meter"><i style="width:18%"></i></div></div>
-    <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Адміністрування</span><b style="white-space:nowrap">0,4 млн ₴</b></div><div class="meter"><i style="width:4%"></i></div></div>
+<section class="band" id="scholarship">
+ <div class="w">
+  <p class="eyebrow">Головна програма</p>
+  <h2 class="h2">Моя перша стипендія.</h2>
+  <p class="sub">Програма заснована 2017 року. Вона заохочує дев'ятикласників до навчання, розвиває громадський активізм і готує до подачі на стипендійні програми в майбутньому.</p>
+  <div class="sch">
+   <div class="big">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90S8 66 8 36a21 21 0 0 1 42-9 21 21 0 0 1 42 9c0 30-42 54-42 54z" fill="#fff"/></svg>
+    <b data-count="191">191</b>
+    <span>стипендіат у спільноті програми</span>
+   </div>
+   <div>
+    <div class="bars wait" id="bars">
+     <div class="bar"><div><span>VIII набір · вересень 2020</span><b>88</b></div><i><em style="--v:46%"></em></i></div>
+     <div class="bar"><div><span>IX набір · березень 2021</span><b>118</b></div><i><em style="--v:62%"></em></i></div>
+     <div class="bar"><div><span>XII набір · лютий 2023</span><b>175</b></div><i><em style="--v:92%"></em></i></div>
+     <div class="bar"><div><span>XIII набір · 2023</span><b>191</b></div><i><em style="--v:100%"></em></i></div>
+     <small>Кількість стипендіатів у програмі після кожного набору, за новинами фонду. У XIV наборі долучилися ще 32 учасники.</small>
+    </div>
    </div>
   </div>
- </div></section>
+ </div>
+</section>
 
- <div class="orn" aria-hidden="true"></div>
- <footer class="foot"><div class="wrap">
-  <div><h4>Червона нитка</h4><p>Благодійний фонд</p></div>
-  <div><h4>Контакти</h4><p>hello@example.org<br>+380 00 000 00 00</p></div>
-  <div><h4>Документи</h4><p>Статут · Звіти · Політика конфіденційності</p></div>
- </div></footer>
+<section class="band alt" id="projects" style="padding-bottom:clamp(48px,6vw,90px)">
+ <div class="w rail-head">
+  <div><p class="eyebrow">Проєкти</p><h2 class="h2">Що ми робимо.</h2></div>
+  <div class="arrows"><button type="button" data-dir="-1" aria-label="Попередній проєкт"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-dir="1" aria-label="Наступний проєкт"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ </div>
+ <div class="rail" id="rail" tabindex="0" aria-label="Проєкти фонду"></div>
+</section>
+
+<section class="band" id="news">
+ <div class="w">
+  <div class="rail-head"><div><p class="eyebrow">Новини</p><h2 class="h2">Останні події.</h2></div><a class="more" href="https://karpinskyy.foundation/en/news-2/" target="_blank" rel="noopener">Усі новини</a></div>
+  <div class="news" id="newsList"></div>
+ </div>
+</section>
+
+<section class="band alt" id="gallery">
+ <div class="w">
+  <div class="rail-head"><div><p class="eyebrow">Галерея</p><h2 class="h2">Моменти, які ми бережемо.</h2></div><a class="more" href="https://karpinskyy.foundation/en/gallery/" target="_blank" rel="noopener">Відкрити всі альбоми</a></div>
+  <div class="albums" id="albums"></div>
+ </div>
+</section>
+
+<section class="band" id="reports">
+ <div class="w">
+  <div class="rail-head"><div><p class="eyebrow">Звіти</p><h2 class="h2">Відкрито про кожен рік.</h2></div><a class="more" href="https://karpinskyy.foundation/en/reports/" target="_blank" rel="noopener">Сторінка звітів</a></div>
+  <div class="reps">
+   <a class="rep" href="https://karpinskyy.foundation/en/news-2/" target="_blank" rel="noopener"><b>2022</b><p>Як минув рік і що ми зробили після 24 лютого: усі сили на допомогу ЗСУ та українцям.</p><span class="more">Читати підсумки</span></a>
+   <a class="rep" href="https://karpinskyy.foundation/en/news-2/" target="_blank" rel="noopener"><b>2021</b><p>Рік подій і гостей. Програма перетнула позначку у 100 стипендіатів.</p><span class="more">Читати підсумки</span></a>
+   <a class="rep" href="https://karpinskyy.foundation/en/news-2/" target="_blank" rel="noopener"><b>2020</b><p>Рік змін: плани довелося переносити й адаптувати до нових умов.</p><span class="more">Читати підсумки</span></a>
+  </div>
+ </div>
+</section>
+
+<section class="band join" id="join">
+ <div class="w">
+  <p class="eyebrow">Долучитися</p>
+  <h2 class="h2">Змінювати Стрий можна разом.</h2>
+  <p class="sub">Маєте ідею, як зробити місто кращим, хочете підтримати стипендіата чи стати волонтером? Напишіть нам.</p>
+  <div class="ways">
+   <div class="way"><h3>Ідея для міста</h3><p>Розкажіть, що варто змінити у Стрию, і ми подумаємо, як це зробити разом.</p></div>
+   <div class="way"><h3>Підтримати стипендіата</h3><p>Станьте меценатом програми «Моя перша стипендія» для талановитих підлітків.</p></div>
+   <div class="way"><h3>Волонтерство</h3><p>Допомагайте з фестивалями, «Часом казок» та іншими подіями фонду.</p></div>
+  </div>
+  <div class="mail"><code id="mail">karpinskyy.fund@gmail.com</code><button class="copy" id="copy" type="button">Скопіювати адресу</button></div>
+ </div>
+</section>
+
+<section class="band" id="contacts">
+ <div class="w">
+  <p class="eyebrow">Контакти</p>
+  <h2 class="h2">Ми у Стрию.</h2>
+  <div class="contact">
+   <div class="kv">
+    <div><span>Адреса</span><a href="https://www.google.com/maps/search/?api=1&query=%D0%B2%D1%83%D0%BB.%20%D0%9A%D0%BE%D0%BD%D0%BE%D0%B2%D0%B0%D0%BB%D1%8C%D1%86%D1%8F%2C%203%2C%20%D0%A1%D1%82%D1%80%D0%B8%D0%B9" target="_blank" rel="noopener" style="white-space:normal">вул. Коновальця, 3, Стрий, 82400</a></div>
+    <div><span>Ел. пошта</span><a href="mailto:karpinskyy.fund@gmail.com">karpinskyy.fund@gmail.com</a></div>
+    <div><span>Телефон</span><a href="tel:+380324539104">+38 03245 39 104</a></div>
+    <div><span>Мобільний</span><a href="tel:+380504066554">+38 050 406 65 54</a></div>
+   </div>
+   <div class="socials">
+    <a class="soc ig" href="https://www.instagram.com/karpinskyy.foundation/" target="_blank" rel="noopener">
+     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"/></svg>
+     <div><b>Instagram</b><span>@karpinskyy.foundation</span></div><span class="arr">↗</span>
+    </a>
+    <a class="soc fb" href="https://www.facebook.com/karpinskyy.foundation/" target="_blank" rel="noopener">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg>
+     <div><b>Facebook</b><span>karpinskyy.foundation</span></div><span class="arr">↗</span>
+    </a>
+   </div>
+  </div>
+ </div>
+</section>
 </main>
 
-<div class="wrap" style="padding-block:16px"><p class="note">Назва, цифри, адреси й реквізити тут — приклад для макета. Кнопка оплати поки нічого не надсилає.</p></div>
+<footer>
+ <div class="w">
+  <span>© <span id="yr">2026</span> Благодійна організація «Фонд Карпінських»</span>
+  <nav><a href="#about">Про нас</a><a href="#projects">Проєкти</a><a href="#news">Новини</a><a href="#gallery">Галерея</a><a href="#reports">Звіти</a><a href="#contacts">Контакти</a></nav>
+  <div class="fsoc">
+   <a href="https://www.instagram.com/karpinskyy.foundation/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/></svg></a>
+   <a href="https://www.facebook.com/karpinskyy.foundation/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a>
+  </div>
+ </div>
+</footer>
 
 <script>
 {
- const views={klasyka:'v-klasyka',plakat:'v-plakat',vyshyvka:'v-vyshyvka'};
- const show=()=>{
-  const k=views[location.hash.slice(1)]?location.hash.slice(1):'klasyka';
-  for(const [n,id] of Object.entries(views))document.getElementById(id).hidden=n!==k;
-  for(const a of document.querySelectorAll('.sw a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+k);
- };
- addEventListener('hashchange',show);show();
+const P='https://karpinskyy.foundation/en/projects-2/', N='https://karpinskyy.foundation/en/news-2/', G='https://karpinskyy.foundation/en/gallery/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const heart='<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90S8 66 8 36a21 21 0 0 1 42-9 21 21 0 0 1 42 9c0 30-42 54-42 54z" fill="currentColor"/></svg>';
 
- const fmt=n=>n.toLocaleString('uk-UA').replace(/ /g,' ')+' ₴';
- for(const f of document.querySelectorAll('[data-don]')){
-  const box=f.querySelector('.amts'),inp=f.querySelector('input'),sum=f.querySelectorAll('.sum')[f.querySelectorAll('.sum').length-1];
-  let amt=500;
-  box.innerHTML=[100,250,500,1000,2000].map(v=>`<button type="button" data-v="${v}">${fmt(v)}</button>`).join('');
-  const upd=(msg)=>{
-   for(const b of box.children)b.setAttribute('aria-pressed',String(+b.dataset.v===amt&&!inp.value));
-   sum.textContent=msg||(amt>0?`Ваш внесок: ${fmt(amt)}. Дякуємо!`:'Вкажіть суму');
-  };
-  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;amt=+b.dataset.v;inp.value='';upd()});
-  inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'');amt=+inp.value||0;upd()});
-  f.addEventListener('submit',e=>{e.preventDefault();upd(amt>0?`Тут відкриється оплата на ${fmt(amt)} — підключіть платіжний сервіс.`:'Вкажіть суму')});
-  upd();
- }
+const projects=[
+ ['r','З 2017 року','Моя перша стипендія','Підтримка дев\'ятикласників, які прагнуть вчитися, і розвиток громадського активізму.'],
+ ['k','Меценатство','Український католицький університет','Фонд Карпінських підтримує УКУ як меценат.'],
+ ['l','Щороку перед Різдвом','Час казок','Благодійний вечір разом зі школою Christy Languages And Art. Кошти йдуть малозабезпеченим сім\'ям.'],
+ ['r','Для стипендіатів','Фестиваль ораторського мистецтва','Курс публічних виступів від Ірини Яців, директорки школи лідерства для підлітків «Шанс».'],
+ ['k','Цінності','Духовно-патріотичний напрям','Підтримуємо активну, свідому молодь, яка творитиме нову історію України.'],
+ ['l','Рух','Спорт','Долучаємося до проєктів фізичного виховання, від шкільних змагань до походів у гори.'],
+ ['r','Турбота','Здоров\'я','Допомога людям, які потребують лікування, та підтримка здорового способу життя.'],
+ ['k','Творчість','Освіта і мистецтво','Інтелектуальні ігри, фотоконкурси, презентації книжок і зустрічі з людьми, які надихають.']
+];
+document.getElementById('rail').innerHTML=projects.map(([c,t,h,p])=>`<a class="tile ${c}" href="${P}" target="_blank" rel="noopener"><small>${esc(t)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p><span class="go">Детальніше ›</span>${heart}</a>`).join('');
 
- // cross-stitch rhombus
- const s=document.getElementById('stitch'),N=21,c=10,out=[];
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-  const d=Math.abs(x-c)+Math.abs(y-c);
-  const on=d===10||d===7||d===6||d===3||d===0||(d===9&&(x===c||y===c))||(d<=1)||(d===4&&(x===c||y===c));
-  if(!on)continue;
-  const px=x*10+5,py=y*10+5;
-  out.push(`<path d="M${px+1} ${py+1}l8 8M${px+9} ${py+1}l-8 8"/>`);
+const news=[
+ ['Стипендія','XIV нагородження «Моєї першої стипендії»','Нагородження вразило масштабом: до програми долучилися 32 нові учасники.','https://karpinskyy.foundation/en/news-2/the_14th_awarding_of_the_my_first_scholarship_program/'],
+ ['Стипендія','XIII нагородження','Наша спільнота росте: тепер у нас 191 стипендіат.',N],
+ ['Походи','Сходження на Пікуй 2023','Гори вимагають витримки. Та коли це лякало наших стипендіатів?',N],
+ ['Зустрічі','Зустріч з Володимиром Станчишиним','5 серпня до стипендіатів завітав психотерапевт, співзасновник центру «Лабораторія змін».',N],
+ ['Сезон','Академічний сезон весна–літо 2023','Насичений сезон для стипендіатів, який почався одразу після нагородження.',N],
+ ['Війна','Наші дії після 24 лютого 2022','Ми одразу змінили всі плани й зосередилися на допомозі ЗСУ та українцям.',N]
+];
+document.getElementById('newsList').innerHTML=news.map(([t,h,p,u],i)=>`<a class="post${i===0?' lead':''}" href="${u}" target="_blank" rel="noopener"><span class="tag">${esc(t)}</span><h3>${esc(h)}</h3><p>${esc(p)}</p><span class="more">Читати</span></a>`).join('');
+
+const albums=[
+ ['XII нагородження «Моєї першої стипендії»','27.02.2023'],
+ ['VII фестиваль ораторського мистецтва','06.12.2022'],
+ ['Зустріч із Сергієм Притулою','29.09.2022'],
+ ['XI нагородження стипендіатів','07.09.2022'],
+ ['Час казок','2021'],
+ ['VI фестиваль ораторського мистецтва','08.12.2021'],
+ ['Похід на Пікуй','08.08.2020'],
+ ['Говерла','09.06.2018']
+];
+const grads=['#d7192d,#8e0b1a','#1d1d1f,#4a1016','#e8394b,#b3101f','#2c2c2e,#d7192d'];
+document.getElementById('albums').innerHTML=albums.map(([h,d],i)=>`<a class="alb" href="${G}" target="_blank" rel="noopener" style="background:linear-gradient(145deg,${grads[i%4]})"><b>${esc(h)}</b><span>${esc(d)}</span></a>`).join('');
+
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+// mobile menu
+const menu=document.getElementById('menu'),burger=document.getElementById('burger');
+burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',String(o))});
+menu.addEventListener('click',e=>{if(e.target.closest('a')){menu.classList.remove('open');burger.setAttribute('aria-expanded','false')}});
+
+// carousel
+const rail=document.getElementById('rail');
+const step=d=>{const t=rail.querySelector('.tile');rail.scrollBy({left:d*((t?t.offsetWidth:320)+20),behavior:'smooth'})};
+for(const b of document.querySelectorAll('.arrows button'))b.addEventListener('click',()=>step(+b.dataset.dir));
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+
+// copy email
+const copyBtn=document.getElementById('copy');
+copyBtn.addEventListener('click',()=>{
+ const t=document.getElementById('mail').textContent;
+ const ok=()=>{copyBtn.textContent='Скопійовано';setTimeout(()=>copyBtn.textContent='Скопіювати адресу',1800)};
+ const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent='Виділено, натисніть Ctrl+C'};
+ try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}
+});
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// split mission text into words
+const mp=document.querySelector('[data-words]');
+const words=[];
+for(const node of [...mp.childNodes]){
+ const red=node.nodeType===1;
+ const frag=document.createDocumentFragment();
+ node.textContent.split(/(\s+)/).forEach(w=>{
+  if(!w)return;
+  if(/^\s+$/.test(w)){frag.append(w);return}
+  const s=document.createElement('span');s.textContent=w;if(red)s.className='red';frag.append(s);words.push(s);
+ });
+ node.replaceWith(frag);
+}
+
+// count-up numbers
+const counted=new WeakSet();
+const countUp=el=>{
+ if(counted.has(el))return;counted.add(el);
+ const end=+el.dataset.count;if(reduce){el.textContent=end;return}
+ const t0=performance.now(),dur=1400;
+ const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(end*e);if(k<1)requestAnimationFrame(tick)};
+ el.textContent='0';requestAnimationFrame(tick);
+};
+
+// reveal below-the-fold blocks
+const blocks=document.querySelectorAll('.h2,.sub,.stats,.about .txt,.dirs,.big,.news,.albums,.reps,.ways,.contact,.rail');
+const io=new IntersectionObserver(es=>{
+ for(const e of es){if(!e.isIntersecting)continue;
+  const el=e.target;el.classList.add('shown');el.classList.remove('pre');
+  el.querySelectorAll?.('[data-count]').forEach(countUp);
+  if(el.matches('[data-count]'))countUp(el);
+  if(el.id==='bars')el.classList.remove('wait');
+  io.unobserve(el);
  }
- s.innerHTML=`<rect x="2" y="2" width="216" height="216" fill="var(--tint)" rx="4"/><g stroke="var(--red)" stroke-width="2.6" stroke-linecap="round">${out.join('')}</g>`;
+},{threshold:.18});
+for(const el of blocks){if(!reduce&&el.getBoundingClientRect().top>innerHeight)el.classList.add('pre');io.observe(el)}
+io.observe(document.getElementById('bars'));
+document.querySelectorAll('.big [data-count]').forEach(el=>io.observe(el));
+
+// scroll effects: hero parallax, mission words, active menu link
+const heroIn=document.getElementById('heroIn'),hero=document.getElementById('hero');
+const links=[...document.querySelectorAll('.menu a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+let ticking=false;
+const onScroll=()=>{
+ ticking=false;
+ const y=scrollY,h=hero.offsetHeight;
+ if(!reduce&&y<h){const k=y/h;heroIn.style.transform=`translateY(${k*80}px) scale(${1-k*.08})`;heroIn.style.opacity=String(1-k*1.1)}
+ const r=mp.getBoundingClientRect();
+ const prog=reduce?1:Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
+ const n=Math.round(prog*words.length);
+ words.forEach((w,i)=>w.classList.toggle('lit',i<n));
+ let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});
+ links.forEach((a,i)=>a.classList.toggle('on',i===cur));
+};
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);
+onScroll();
 }
 </script>
 </body>
