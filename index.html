@@ -467,7 +467,7 @@ footer a:hover{color:var(--ink)}
  <div class="nav2"><button type="button" id="lbPrev" aria-label="Попереднє фото"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="lbCount">1 / 1</span><button type="button" id="lbNext" aria-label="Наступне фото"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </dialog>
 
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script>
 {
 const KF=window.KF||{base:'',albums:[],news:[]};
@@ -499,7 +499,8 @@ document.getElementById('rail').innerHTML=projects.map((p,i)=>{const cv=pCover(p
 
 // zoom photo
 const zImg=document.getElementById('zoomImg');
-if(AL[0]&&AL[0].p[3])zImg.src=src(AL[0].p[3][1]);else document.querySelector('.zoom').hidden=true;
+const zp=NW[0]&&NW[0].i.find(p=>/-1024x|-768x/.test(p));
+if(zp)zImg.src=src(zp);else document.querySelector('.zoom').hidden=true;
 
 // news list with filter + show more
 const tags=['Усі',...new Set(NW.map(n=>n.g))];
