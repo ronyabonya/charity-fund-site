@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фонд «Червона нитка»</title>
+<meta name="claude:search" content="Три варіанти дизайну сайту благодійного фонду в червоно-білих кольорах: класичний, плакатний і з вишиванковим орнаментом. Кожен варіант — повна сторінка з меню, головним блоком, програмами допомоги, формою пожертви, звітністю та підвалом. Перемикайте варіанти вкладками вгорі.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;800&family=Lora:ital,wght@0,500;0,700;1,500&display=swap">
+<style>
+/*
+VOICE: тепло й упевнено, без пафосу; фонд говорить людською мовою.
+IDEA: червона нитка, що зшиває людей; три способи її показати — збір-серце, плакат, вишивка.
+PICTURE: A — серце-шкала збору; B — нитка через увесь червоний плакат; C — ромб хрестиком.
+COLOUR and TYPE: білий + червоний #d7192d, глибокий вишневий для тексту; Golos Text, Unbounded, Lora.
+LAYOUT: вкладки варіантів зверху, кожен варіант — цілий сайт від меню до підвалу.
+*/
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#170b0c);--ink:light-dark(#2a0b0f,#fbeeee);--mute:light-dark(#6e4a4f,#c9a9ad);
+ --red:light-dark(#d7192d,#ef3347);--red2:light-dark(#a80f20,#ff6b79);--tint:light-dark(#fdf0f1,#2a1214);
+ --line:light-dark(#f1d3d6,#45222657);--onred:#ffffff;--deep:light-dark(#2a0b0f,#0d0506)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,5vw)}
+.band{padding-block:clamp(36px,5vw,72px)}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.08}
+p{margin:0}
+
+/* switcher */
+.sw{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff}
+.sw .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:10px}
+.sw b{font-weight:600;font-size:14px;opacity:.8;margin-right:auto}
+.sw nav{display:flex;flex-wrap:wrap;gap:6px}
+.sw a{text-decoration:none;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid #ffffff40;min-height:40px;display:inline-flex;align-items:center}
+.sw a[aria-current]{background:#fff;color:#2a0b0f;border-color:#fff}
+
+/* shared bits */
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-block:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;margin-right:auto}
+.nav ul{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:0;padding:0;font-size:15px}
+.nav ul a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:var(--onred);font-weight:600;text-decoration:none}
+.btn.o{background:transparent;color:var(--red)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.don{display:grid;gap:16px}
+.amts{display:flex;flex-wrap:wrap;gap:8px}
+.amts button{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amts button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
+.don input{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.don .sum{font-size:15px;color:var(--mute)}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--red);border-radius:inherit}
+.rep{width:100%;border-collapse:collapse;font-size:15px}
+.rep th,.rep td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}
+.rep td:last-child,.rep th:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{font-size:14px}
+.foot .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;padding-block:40px}
+.foot h4{margin:0 0 8px;font-size:14px}
+.foot p{opacity:.85}
+.note{font-size:13px;color:var(--mute)}
+.v[hidden]{display:none}
+
+/* ===== A: Класика ===== */
+.A .top{border-bottom:1px solid var(--line)}
+.A .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px);align-items:center}
+.A h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(32px,4.6vw,52px);letter-spacing:-.01em}
+.A h1 span{display:block;color:var(--red)}
+.A .lead{font-size:18px;color:var(--mute);max-width:34em;margin-block:18px 26px}
+.A .acts{display:flex;flex-wrap:wrap;gap:10px}
+.A .heart{position:relative;aspect-ratio:1;max-width:460px;width:100%;justify-self:center}
+.A .heart svg{width:100%;height:100%}
+.A .goal{position:absolute;inset:auto 0 12% 0;text-align:center;color:#fff}
+.A .goal strong{display:block;font-family:Unbounded,sans-serif;font-size:clamp(26px,3.4vw,38px);font-variant-numeric:tabular-nums}
+.A .goal small{font-size:14px;opacity:.92}
+.A .card{border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:10px;align-content:start}
+.A .card .ic{width:48px;height:48px;border-radius:14px;background:var(--tint);display:grid;place-items:center;color:var(--red)}
+.A h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:clamp(24px,3vw,34px);margin-bottom:24px}
+.A h3{font-size:19px}
+.A .card p{color:var(--mute);font-size:15px}
+.A .split{background:var(--tint)}
+.A .split .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px}
+.A .foot{background:var(--red);color:#fff}
+
+/* ===== B: Плакат ===== */
+.B{--bred:#d7192d}
+.B .poster{background:var(--bred);color:#fff;position:relative;overflow:hidden}
+.B .poster .nav ul a,.B .poster .logo{color:#fff}
+.B .poster .btn{background:#fff;color:var(--bred);border-color:#fff}
+.B .poster .btn.o{background:transparent;color:#fff}
+.B .ph{position:relative;z-index:1;padding-block:clamp(24px,5vw,72px) clamp(40px,7vw,96px);display:grid;gap:22px}
+.B h1{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(46px,10vw,132px);line-height:.95;letter-spacing:-.02em;max-width:9ch}
+.B .ph p{font-size:clamp(17px,1.6vw,20px);max-width:30em}
+.B .thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.B .thread path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:2400;stroke-dashoffset:2400;animation:sew 3.2s ease-out .2s forwards}
+@keyframes sew{to{stroke-dashoffset:0}}
+.B .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));border-bottom:2px solid var(--ink)}
+.B .facts div{padding:28px 20px 28px 0;border-right:2px solid var(--ink)}
+.B .facts div:last-child{border-right:0}
+.B .facts strong{display:block;font-family:Unbounded,sans-serif;font-size:clamp(30px,4vw,48px);color:var(--red);font-variant-numeric:tabular-nums}
+.B h2{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(28px,4vw,48px);margin-bottom:28px}
+.B .prog{display:grid;gap:0}
+.B .prog a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:22px 0;border-top:2px solid var(--ink);text-decoration:none}
+.B .prog a:last-child{border-bottom:2px solid var(--ink)}
+.B .prog h3{font-size:clamp(20px,2.4vw,28px)}
+.B .prog p{color:var(--mute);font-size:15px;margin-top:4px}
+.B .prog .arr{width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:22px;transition:transform .2s}
+.B .prog a:hover .arr{transform:translateX(6px)}
+.B .give{background:var(--deep);color:#fff}
+.B .give .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:40px;align-items:center}
+.B .give h2{color:#fff}
+.B .give .amts button{background:transparent;color:#fff;border-color:#ffffff40}
+.B .give .amts button[aria-pressed=true]{background:var(--bred);border-color:var(--bred)}
+.B .give input{background:transparent;color:#fff;border-color:#ffffff40}
+.B .give .sum{color:#ffffffb0}
+.B .give .btn{background:var(--bred);border-color:var(--bred)}
+.B .foot{border-top:8px solid var(--red)}
+
+/* ===== C: Вишиванка ===== */
+.C{font-family:"Golos Text",sans-serif}
+.C .orn{height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='%23d7192d'%3E%3Cpath d='M28 2l12 12-12 12-12-12z'/%3E%3Cpath d='M0 12h4v4H0zM8 12h4v4H8zM44 12h4v4h-4zM52 12h4v4h-4z'/%3E%3C/g%3E%3Cpath d='M28 8l6 6-6 6-6-6z' fill='%23fff'/%3E%3C/svg%3E") repeat-x center/56px 28px}
+.C .hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center}
+.C h1{font-family:Lora,serif;font-weight:700;font-size:clamp(34px,4.8vw,54px)}
+.C h1 em{color:var(--red);font-style:italic;font-weight:500}
+.C .lead{font-size:18px;color:var(--mute);max-width:32em;margin-block:18px 26px}
+.C .stitch{aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
+.C .stitch svg{width:100%;height:100%}
+.C h2{font-family:Lora,serif;font-size:clamp(26px,3.4vw,40px);margin-bottom:26px}
+.C .tile{display:grid;gap:10px;padding-top:18px;border-top:3px solid var(--red)}
+.C .tile h3{font-family:Lora,serif;font-size:22px}
+.C .tile p{color:var(--mute);font-size:15px}
+.C .story{background:var(--red);color:#fff}
+.C .story .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.C .story blockquote{margin:0;font-family:Lora,serif;font-style:italic;font-size:clamp(20px,2.4vw,28px);line-height:1.35;max-width:36em}
+.C .story cite{display:block;margin-top:12px;font:15px "Golos Text",sans-serif;opacity:.9}
+.C .story .q{font-family:Lora,serif;font-size:96px;line-height:.6}
+.C .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:48px}
+.C .box{border:2px solid var(--red);border-radius:4px;padding:26px}
+.C .foot{background:var(--deep);color:#fff}
+
+@media(max-width:760px){.A .hero,.C .hero{grid-template-columns:1fr}.A .heart,.C .stitch{max-width:320px}.C .story .wrap{grid-template-columns:1fr}.B .facts div{border-right:0;border-bottom:2px solid var(--ink)}.B .facts div:last-child{border-bottom:0}.nav ul{order:3;width:100%}}
+@media(prefers-reduced-motion:reduce){.B .thread path{animation:none;stroke-dashoffset:0}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="sw"><div class="wrap">
+ <b>Варіанти дизайну</b>
+ <nav aria-label="Варіанти">
+  <a href="#klasyka">A · Класичний</a>
+  <a href="#plakat">B · Плакат</a>
+  <a href="#vyshyvka">C · Вишиванка</a>
+ </nav>
+</div></div>
+
+<!-- ================= A ================= -->
+<main class="v A" id="v-klasyka">
+ <header class="top"><div class="wrap nav">
+  <a class="logo" href="#klasyka"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="var(--red)"/><path d="M17 25s-8-4.6-8-10a4.4 4.4 0 0 1 8-2.6A4.4 4.4 0 0 1 25 15c0 5.4-8 10-8 10z" fill="#fff"/></svg>Червона нитка</a>
+  <ul><li><a href="#klasyka">Про фонд</a></li><li><a href="#klasyka">Програми</a></li><li><a href="#klasyka">Звіти</a></li><li><a href="#klasyka">Контакти</a></li></ul>
+  <a class="btn" href="#klasyka">Допомогти</a>
+ </div></header>
+
+ <section class="band"><div class="wrap hero">
+  <div>
+   <h1>Допомагаємо тим, <span>кому зараз найважче</span></h1>
+   <p class="lead">Збираємо кошти на ліки, реабілітацію та теплі речі для родин, які втратили дім. Кожну гривню показуємо у звіті.</p>
+   <div class="acts"><a class="btn" href="#klasyka">Зробити внесок</a><a class="btn o" href="#klasyka">Стати волонтером</a></div>
+  </div>
+  <div class="heart">
+   <svg viewBox="0 0 200 200" aria-label="Зібрано 62% від мети">
+    <defs>
+     <clipPath id="hc"><path d="M100 178S18 128 18 70a42 42 0 0 1 82-13 42 42 0 0 1 82 13c0 58-82 108-82 108z"/></clipPath>
+     <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef3347"/><stop offset="1" stop-color="#a80f20"/></linearGradient>
+    </defs>
+    <path d="M100 178S18 128 18 70a42 42 0 0 1 82-13 42 42 0 0 1 82 13c0 58-82 108-82 108z" fill="var(--tint)" stroke="var(--red)" stroke-width="3"/>
+    <rect x="0" y="76" width="200" height="124" fill="url(#hg)" clip-path="url(#hc)"/>
+    <path d="M0 76q25-8 50 0t50 0 50 0 50 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" clip-path="url(#hc)"/>
+    <ellipse cx="62" cy="58" rx="14" ry="8" fill="#fff" opacity=".55" transform="rotate(-30 62 58)"/>
+   </svg>
+   <div class="goal"><strong>1 240 000 ₴</strong><small>з 2 000 000 ₴ на реабілітаційний центр</small></div>
+  </div>
+ </div></section>
+
+ <section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Наші програми</h2>
+  <div class="grid3">
+   <article class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V5h8v3M12 11v6M9 14h6"/></svg></div><h3>Ліки та лікування</h3><p>Оплачуємо операції й закуповуємо препарати для дітей і людей похилого віку.</p></article>
+   <article class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></div><h3>Дах над головою</h3><p>Допомагаємо з тимчасовим житлом і ремонтом для родин, що втратили дім.</p></article>
+   <article class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></div><h3>Реабілітація</h3><p>Протези, фізіотерапія та психологічна підтримка після поранень.</p></article>
+  </div>
+ </div></section>
+
+ <section class="band split"><div class="wrap">
+  <div>
+   <h2>Підтримати фонд</h2>
+   <form class="don" data-don>
+    <div class="amts" role="group" aria-label="Сума"></div>
+    <label for="a-own" class="note">Або власна сума, ₴</label>
+    <input id="a-own" inputmode="numeric" placeholder="Наприклад, 300">
+    <p class="sum" aria-live="polite"></p>
+    <button class="btn" type="submit">Перейти до оплати</button>
+   </form>
+  </div>
+  <div>
+   <h2>Куди пішли кошти</h2>
+   <table class="rep"><thead><tr><th>Напрям</th><th>Листопад</th></tr></thead><tbody>
+    <tr><td>Ліки та лікування</td><td>412 300 ₴</td></tr>
+    <tr><td>Тимчасове житло</td><td>268 900 ₴</td></tr>
+    <tr><td>Реабілітація</td><td>355 100 ₴</td></tr>
+    <tr><td>Адміністрування</td><td>41 700 ₴</td></tr>
+   </tbody></table>
+  </div>
+ </div></section>
+
+ <footer class="foot"><div class="wrap">
+  <div><h4>Червона нитка</h4><p>Благодійний фонд. Київ, вул. Прикладна, 1</p></div>
+  <div><h4>Контакти</h4><p>hello@example.org<br>+380 00 000 00 00</p></div>
+  <div><h4>Реквізити</h4><p>ЄДРПОУ 00000000<br>IBAN UA00 0000 0000 0000</p></div>
+ </div></footer>
+</main>
+
+<!-- ================= B ================= -->
+<main class="v B" id="v-plakat" hidden>
+ <section class="poster">
+  <svg class="thread" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 560C180 520 260 300 420 340s120 260 300 200 140-300 300-330 120 120 240 80"/></svg>
+  <div class="wrap nav" style="position:relative;z-index:2">
+   <a class="logo" href="#plakat"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#fff"/><path d="M15 22s-7-4-7-9a3.8 3.8 0 0 1 7-2.2A3.8 3.8 0 0 1 22 13c0 5-7 9-7 9z" fill="#d7192d"/></svg>Червона нитка</a>
+   <ul><li><a href="#plakat">Про нас</a></li><li><a href="#plakat">Збори</a></li><li><a href="#plakat">Звіти</a></li><li><a href="#plakat">Контакти</a></li></ul>
+  </div>
+  <div class="wrap ph">
+   <h1>Разом ми сильніші</h1>
+   <p>Фонд, який з’єднує тих, хто може допомогти, з тими, кому потрібна допомога. Швидко, чесно, з відкритими звітами.</p>
+   <div class="acts" style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#plakat">Задонатити</a><a class="btn o" href="#plakat">Активні збори</a></div>
+  </div>
+ </section>
+
+ <section class="wrap"><div class="facts">
+  <div><strong>14 800</strong>людей отримали допомогу</div>
+  <div><strong>320</strong>волонтерів по всій країні</div>
+  <div><strong>96%</strong>коштів іде на програми</div>
+ </div></section>
+
+ <section class="band"><div class="wrap">
+  <h2>Активні збори</h2>
+  <div class="prog">
+   <a href="#plakat"><div><h3>Генератори для лікарень Харківщини</h3><p>Зібрано 380 000 з 600 000 ₴</p><div class="meter" style="margin-top:10px;max-width:420px"><i style="width:63%"></i></div></div><span class="arr">→</span></a>
+   <a href="#plakat"><div><h3>Протез для Андрія, 24 роки</h3><p>Зібрано 910 000 з 1 100 000 ₴</p><div class="meter" style="margin-top:10px;max-width:420px"><i style="width:83%"></i></div></div><span class="arr">→</span></a>
+   <a href="#plakat"><div><h3>Зимові набори для 500 родин</h3><p>Зібрано 145 000 з 400 000 ₴</p><div class="meter" style="margin-top:10px;max-width:420px"><i style="width:36%"></i></div></div><span class="arr">→</span></a>
+  </div>
+ </div></section>
+
+ <section class="band give"><div class="wrap">
+  <div><h2>Кожна гривня — це крок</h2><p style="color:#ffffffc0;max-width:28em">Оберіть суму або впишіть свою. Ви можете зробити внесок разовим або щомісячним.</p></div>
+  <form class="don" data-don>
+   <div class="amts" role="group" aria-label="Сума"></div>
+   <label for="b-own" class="sum">Власна сума, ₴</label>
+   <input id="b-own" inputmode="numeric" placeholder="Наприклад, 300">
+   <p class="sum" aria-live="polite"></p>
+   <button class="btn" type="submit">Задонатити</button>
+  </form>
+ </div></section>
+
+ <footer class="foot"><div class="wrap">
+  <div><h4>Червона нитка</h4><p>Благодійний фонд з 2022 року</p></div>
+  <div><h4>Пишіть нам</h4><p>hello@example.org</p></div>
+  <div><h4>Соцмережі</h4><p>Instagram · Telegram · Facebook</p></div>
+ </div></footer>
+</main>
+
+<!-- ================= C ================= -->
+<main class="v C" id="v-vyshyvka" hidden>
+ <div class="orn" aria-hidden="true"></div>
+ <header class="wrap nav">
+  <a class="logo" href="#vyshyvka"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l14 14-14 14L2 16z" fill="var(--red)"/><path d="M16 9l7 7-7 7-7-7z" fill="var(--bg)"/><path d="M16 13l3 3-3 3-3-3z" fill="var(--red)"/></svg><span style="font-family:Lora,serif;font-size:19px">Червона нитка</span></a>
+  <ul><li><a href="#vyshyvka">Історія</a></li><li><a href="#vyshyvka">Що робимо</a></li><li><a href="#vyshyvka">Звітність</a></li><li><a href="#vyshyvka">Контакти</a></li></ul>
+  <a class="btn" href="#vyshyvka">Підтримати</a>
+ </header>
+
+ <section class="band"><div class="wrap hero">
+  <div>
+   <h1>Кожен стібок <em>має значення</em></h1>
+   <p class="lead">Як нитка у вишиванці, кожна пожертва тримає ціле полотно. Ми допомагаємо людям у громадах, лікарням і переселенцям.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#vyshyvka">Зробити внесок</a><a class="btn o" href="#vyshyvka">Наша історія</a></div>
+  </div>
+  <div class="stitch"><svg id="stitch" viewBox="0 0 220 220" role="img" aria-label="Ромбовий орнамент, вишитий хрестиком"></svg></div>
+ </div></section>
+
+ <div class="orn" aria-hidden="true"></div>
+
+ <section class="band"><div class="wrap">
+  <h2>Що ми робимо</h2>
+  <div class="grid3">
+   <article class="tile"><h3>Громадам</h3><p>Обладнуємо пункти незламності, школи й амбулаторії у селах.</p></article>
+   <article class="tile"><h3>Лікарням</h3><p>Купуємо апаратуру й витратні матеріали за запитом лікарів.</p></article>
+   <article class="tile"><h3>Переселенцям</h3><p>Продуктові набори, одяг і допомога з пошуком роботи.</p></article>
+  </div>
+ </div></section>
+
+ <section class="band story"><div class="wrap">
+  <span class="q" aria-hidden="true">“</span>
+  <blockquote>Тут розповідь людини, якій допоміг фонд: кілька речень про те, що змінилося. Підставте справжню історію з дозволу героя.<cite>Ім’я, місто</cite></blockquote>
+ </div></section>
+
+ <section class="band"><div class="wrap two">
+  <div class="box">
+   <h2 style="font-size:28px;margin-bottom:18px">Зробити внесок</h2>
+   <form class="don" data-don>
+    <div class="amts" role="group" aria-label="Сума"></div>
+    <label for="c-own" class="note">Власна сума, ₴</label>
+    <input id="c-own" inputmode="numeric" placeholder="Наприклад, 300">
+    <p class="sum" aria-live="polite"></p>
+    <button class="btn" type="submit">Підтримати</button>
+   </form>
+  </div>
+  <div>
+   <h2 style="font-size:28px;margin-bottom:18px">Звітність за рік</h2>
+   <div style="display:grid;gap:16px">
+    <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Громади</span><b style="white-space:nowrap">4,1 млн ₴</b></div><div class="meter"><i style="width:46%"></i></div></div>
+    <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Лікарні</span><b style="white-space:nowrap">2,9 млн ₴</b></div><div class="meter"><i style="width:32%"></i></div></div>
+    <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Переселенці</span><b style="white-space:nowrap">1,6 млн ₴</b></div><div class="meter"><i style="width:18%"></i></div></div>
+    <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Адміністрування</span><b style="white-space:nowrap">0,4 млн ₴</b></div><div class="meter"><i style="width:4%"></i></div></div>
+   </div>
+  </div>
+ </div></section>
+
+ <div class="orn" aria-hidden="true"></div>
+ <footer class="foot"><div class="wrap">
+  <div><h4>Червона нитка</h4><p>Благодійний фонд</p></div>
+  <div><h4>Контакти</h4><p>hello@example.org<br>+380 00 000 00 00</p></div>
+  <div><h4>Документи</h4><p>Статут · Звіти · Політика конфіденційності</p></div>
+ </div></footer>
+</main>
+
+<div class="wrap" style="padding-block:16px"><p class="note">Назва, цифри, адреси й реквізити тут — приклад для макета. Кнопка оплати поки нічого не надсилає.</p></div>
+
+<script>
+{
+ const views={klasyka:'v-klasyka',plakat:'v-plakat',vyshyvka:'v-vyshyvka'};
+ const show=()=>{
+  const k=views[location.hash.slice(1)]?location.hash.slice(1):'klasyka';
+  for(const [n,id] of Object.entries(views))document.getElementById(id).hidden=n!==k;
+  for(const a of document.querySelectorAll('.sw a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+k);
+ };
+ addEventListener('hashchange',show);show();
+
+ const fmt=n=>n.toLocaleString('uk-UA').replace(/ /g,' ')+' ₴';
+ for(const f of document.querySelectorAll('[data-don]')){
+  const box=f.querySelector('.amts'),inp=f.querySelector('input'),sum=f.querySelectorAll('.sum')[f.querySelectorAll('.sum').length-1];
+  let amt=500;
+  box.innerHTML=[100,250,500,1000,2000].map(v=>`<button type="button" data-v="${v}">${fmt(v)}</button>`).join('');
+  const upd=(msg)=>{
+   for(const b of box.children)b.setAttribute('aria-pressed',String(+b.dataset.v===amt&&!inp.value));
+   sum.textContent=msg||(amt>0?`Ваш внесок: ${fmt(amt)}. Дякуємо!`:'Вкажіть суму');
+  };
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;amt=+b.dataset.v;inp.value='';upd()});
+  inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'');amt=+inp.value||0;upd()});
+  f.addEventListener('submit',e=>{e.preventDefault();upd(amt>0?`Тут відкриється оплата на ${fmt(amt)} — підключіть платіжний сервіс.`:'Вкажіть суму')});
+  upd();
+ }
+
+ // cross-stitch rhombus
+ const s=document.getElementById('stitch'),N=21,c=10,out=[];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const d=Math.abs(x-c)+Math.abs(y-c);
+  const on=d===10||d===7||d===6||d===3||d===0||(d===9&&(x===c||y===c))||(d<=1)||(d===4&&(x===c||y===c));
+  if(!on)continue;
+  const px=x*10+5,py=y*10+5;
+  out.push(`<path d="M${px+1} ${py+1}l8 8M${px+9} ${py+1}l-8 8"/>`);
+ }
+ s.innerHTML=`<rect x="2" y="2" width="216" height="216" fill="var(--tint)" rx="4"/><g stroke="var(--red)" stroke-width="2.6" stroke-linecap="round">${out.join('')}</g>`;
+}
+</script>
+</body>
+</html>
