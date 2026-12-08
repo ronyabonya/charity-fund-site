@@ -178,6 +178,76 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ig{background:linear-gradient(135deg,#f58529,#dd2a7b 45%,#8134af 75%,#515bd4)}
 .fb{background:#1877f2}
 
+/* photos */
+.ph{display:block;width:100%;height:100%;object-fit:cover;background:var(--alt)}
+.tile.pic{color:#fff;background:#1d1d1f;justify-content:flex-end}
+.tile.pic .bgi{position:absolute;inset:0;z-index:0;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.tile.pic:hover .bgi{transform:scale(1.06)}
+.tile.pic::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 25%,rgba(0,0,0,.78) 100%)}
+.tile.pic.r::after{background:linear-gradient(180deg,rgba(215,25,45,0) 20%,rgba(150,8,22,.92) 100%)}
+.tile.pic>*:not(.bgi){position:relative;z-index:1}
+.tile.pic .go{margin-top:6px}
+button.tile,button.post,button.alb,button.rep{font:inherit;text-align:left;border:0;cursor:pointer;width:100%}
+.post .img{aspect-ratio:16/10;border-radius:14px;overflow:hidden;margin:-8px -8px 6px;max-width:calc(100% + 16px)}
+.post.lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.post.lead .img{margin:0;aspect-ratio:4/3;max-width:100%}
+.post.lead .tx{display:flex;flex-direction:column;gap:12px}
+.alb{background:#1d1d1f}
+.alb .ph{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.alb:hover .ph{transform:scale(1.07)}
+.alb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.8))}
+.alb b,.alb span{z-index:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--alt);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.morebtn{display:flex;justify-content:center;margin-top:36px}
+.morebtn button{min-height:46px;padding:0 26px;border-radius:999px;border:0;background:var(--alt);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.alt .morebtn button{background:var(--card);box-shadow:0 0 0 1px var(--line) inset}
+.morebtn button:hover{background:var(--line)}
+
+/* zoom photo */
+.zoom{padding-block:0 clamp(40px,6vw,90px)}
+.zoom .frame{margin:0 auto;width:calc(100% - 44px);max-width:1120px;aspect-ratio:16/9;border-radius:28px;overflow:hidden;position:relative;will-change:width,border-radius}
+.zoom .frame img{width:100%;height:100%;object-fit:cover;display:block}
+.zoom .cap{position:absolute;left:0;right:0;bottom:0;padding:clamp(18px,3vw,40px);color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.65));font-size:clamp(18px,2.2vw,26px);font-weight:600;letter-spacing:-.02em}
+
+/* sheet (modal) */
+dialog{padding:0;border:0;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sheet{width:min(920px,calc(100% - 24px));max-height:calc(100% - 48px);border-radius:28px;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+.sheet[open]{animation:sheetIn .45s cubic-bezier(.2,.8,.2,1)}
+.sheet[open]::backdrop{animation:fade .35s ease}
+@keyframes sheetIn{from{opacity:0;transform:translateY(40px) scale(.97)}}
+@keyframes fade{from{opacity:0}}
+.sheet .x{position:sticky;top:14px;float:right;margin:14px 14px 0 0;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:var(--alt);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.sheet .hero-img{aspect-ratio:16/8;overflow:hidden;max-width:100%}
+.sheet .in{padding:clamp(24px,4vw,48px);display:grid;gap:16px}
+.sheet .in .tag{color:var(--redtxt);font-weight:600;font-size:15px}
+.sheet h3{font-size:clamp(28px,4vw,44px);font-weight:700}
+.sheet .in>p{font-size:19px;color:var(--mute);line-height:1.55;max-width:40em}
+.sheet h4{margin:18px 0 0;font-size:20px;letter-spacing:-.01em}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.thumbs button{aspect-ratio:1;border:0;padding:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--alt)}
+.thumbs img{transition:transform .5s}
+.thumbs button:hover img{transform:scale(1.07)}
+.links{display:grid;gap:0}
+.links button{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.links button::after{content:"›";color:var(--redtxt);font-size:22px}
+.links button:hover{color:var(--redtxt)}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+
+/* lightbox */
+.lb{width:100%;height:100%;max-width:none;max-height:none;background:#000;color:#fff}
+.lb::backdrop{background:#000}
+.lb .strip{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb .strip::-webkit-scrollbar{display:none}
+.lb figure{flex:0 0 100%;scroll-snap-align:center;margin:0;display:grid;place-items:center;padding:64px max(12px,env(safe-area-inset-left,0px)) 72px}
+.lb figure img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb .bar{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));font-size:15px;color:#ffffffc0}
+.lb .bar b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb button{border:0;cursor:pointer;color:#fff;background:#ffffff26;backdrop-filter:blur(10px);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.lb .nav2{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+
 /* footer */
 footer{background:var(--alt);color:var(--mute);font-size:13px}
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;padding-block:28px}
@@ -249,6 +319,10 @@ footer a:hover{color:var(--ink)}
  </div>
 </section>
 
+<section class="zoom" aria-label="Фото з нагородження стипендіатів">
+ <div class="frame" id="zoomFrame"><img id="zoomImg" alt="Стипендіати фонду на урочистому нагородженні" loading="lazy"><div class="cap">Кожен новий набір — це нова родина однодумців.</div></div>
+</section>
+
 <section class="band alt" id="about">
  <div class="w about">
   <div>
@@ -266,8 +340,10 @@ footer a:hover{color:var(--ink)}
   <div class="txt">
    <p>Родина Карпінських народилася і виросла у <strong>Стрию</strong>. Ми багато подорожували, вчилися й працювали в різних місцях, але завжди поверталися додому з новими знаннями та ідеями.</p>
    <p>Колись ми допомагали грошима, ліками та їжею. Та людей, які потребували допомоги, ставало більше, і ми зрозуміли: тимчасова підтримка не розв'язує причин. Тож ми почали <strong>інвестувати в молодь</strong>, щоб вона ставала самостійною.</p>
-   <p>Наша мета — щоб Стрий став сучасним європейським містом з якісною освітою, медициною, фахівцями та зеленими просторами.</p>
-   <p><a class="more" href="https://karpinskyy.foundation/en/about-us/" target="_blank" rel="noopener">Повна історія фонду</a></p>
+   <p>Головний інструмент для цього — програма <strong>«Моя перша стипендія»</strong>: навчання, наставництво й підтримка для талановитих підлітків. Ми віримо, що сильна молодь будує сильну громаду.</p>
+   <p>Фонд народився з мрії про Україну, де благодійність більше не потрібна: де кожен може чесною працею утримувати себе й родину. Наша мета — щоб Стрий став сучасним європейським містом з якісною освітою, медициною, фахівцями та зеленими просторами.</p>
+   <p>Ми сподіваємося, що наша історія надихне й вас обрати свій шлях до розвитку. Зміни можливі, і починаються вони з кожного з нас.</p>
+   <p style="color:var(--ink);font-weight:600">Родина Карпінських</p>
   </div>
  </div>
 </section>
@@ -306,25 +382,29 @@ footer a:hover{color:var(--ink)}
 
 <section class="band" id="news">
  <div class="w">
-  <div class="rail-head"><div><p class="eyebrow">Новини</p><h2 class="h2">Останні події.</h2></div><a class="more" href="https://karpinskyy.foundation/en/news-2/" target="_blank" rel="noopener">Усі новини</a></div>
+  <div class="rail-head"><div><p class="eyebrow">Новини</p><h2 class="h2">Останні події.</h2></div></div>
+  <div class="chips" id="chips" role="group" aria-label="Тема новин"></div>
   <div class="news" id="newsList"></div>
+  <div class="morebtn"><button type="button" id="newsMore">Показати ще новини</button></div>
  </div>
 </section>
 
 <section class="band alt" id="gallery">
  <div class="w">
-  <div class="rail-head"><div><p class="eyebrow">Галерея</p><h2 class="h2">Моменти, які ми бережемо.</h2></div><a class="more" href="https://karpinskyy.foundation/en/gallery/" target="_blank" rel="noopener">Відкрити всі альбоми</a></div>
+  <div class="rail-head"><div><p class="eyebrow">Галерея</p><h2 class="h2">Моменти, які ми бережемо.</h2></div><p class="sub" id="galStat" style="margin:0;font-size:17px"></p></div>
   <div class="albums" id="albums"></div>
+  <div class="morebtn"><button type="button" id="albMore">Показати всі альбоми</button></div>
  </div>
 </section>
 
 <section class="band" id="reports">
  <div class="w">
-  <div class="rail-head"><div><p class="eyebrow">Звіти</p><h2 class="h2">Відкрито про кожен рік.</h2></div><a class="more" href="https://karpinskyy.foundation/en/reports/" target="_blank" rel="noopener">Сторінка звітів</a></div>
+  <div class="rail-head"><div><p class="eyebrow">Звіти</p><h2 class="h2">Відкрито про кожен рік.</h2></div></div>
   <div class="reps">
-   <a class="rep" href="https://karpinskyy.foundation/en/news-2/" target="_blank" rel="noopener"><b>2022</b><p>Як минув рік і що ми зробили після 24 лютого: усі сили на допомогу ЗСУ та українцям.</p><span class="more">Читати підсумки</span></a>
-   <a class="rep" href="https://karpinskyy.foundation/en/news-2/" target="_blank" rel="noopener"><b>2021</b><p>Рік подій і гостей. Програма перетнула позначку у 100 стипендіатів.</p><span class="more">Читати підсумки</span></a>
-   <a class="rep" href="https://karpinskyy.foundation/en/news-2/" target="_blank" rel="noopener"><b>2020</b><p>Рік змін: плани довелося переносити й адаптувати до нових умов.</p><span class="more">Читати підсумки</span></a>
+   <button type="button" class="rep" data-news="5"><b>2022</b><p>XI відбір, а після 24 лютого — гуманітарна логістика й підтримка стипендіатів у війну.</p><span class="more">Читати підсумки</span></button>
+   <button type="button" class="rep" data-news="6"><b>24.02</b><p>Що фонд робить для армії та цивільних з першого дня повномасштабної війни.</p><span class="more">Читати звіт</span></button>
+   <button type="button" class="rep" data-news="8"><b>2021</b><p>Новий набір, понад 100 стипендіатів і молодіжний фестиваль.</p><span class="more">Читати підсумки</span></button>
+   <button type="button" class="rep" data-news="15"><b>2020</b><p>Допомога шести лікарням Стрия під час пандемії та продуктові набори.</p><span class="more">Читати підсумки</span></button>
   </div>
  </div>
 </section>
@@ -380,47 +460,131 @@ footer a:hover{color:var(--ink)}
  </div>
 </footer>
 
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"><button class="x" type="button" data-close aria-label="Закрити"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div id="sheetBody"></div></dialog>
+<dialog class="lb" id="lb" aria-label="Перегляд фото">
+ <div class="bar"><b id="lbTitle"></b><button type="button" data-close aria-label="Закрити перегляд"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+ <div class="strip" id="lbStrip" tabindex="0"></div>
+ <div class="nav2"><button type="button" id="lbPrev" aria-label="Попереднє фото"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="lbCount">1 / 1</span><button type="button" id="lbNext" aria-label="Наступне фото"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</dialog>
+
+<script src="data.js"></script>
 <script>
 {
-const P='https://karpinskyy.foundation/en/projects-2/', N='https://karpinskyy.foundation/en/news-2/', G='https://karpinskyy.foundation/en/gallery/';
+const KF=window.KF||{base:'',albums:[],news:[]};
+const B=KF.base, AL=KF.albums, NW=KF.news;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const heart='<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90S8 66 8 36a21 21 0 0 1 42-9 21 21 0 0 1 42 9c0 30-42 54-42 54z" fill="currentColor"/></svg>';
+const src=p=>B+p;
+const img=(p,alt,cls='ph')=>`<img class="${cls}" src="${esc(src(p))}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
 const projects=[
- ['r','З 2017 року','Моя перша стипендія','Підтримка дев\'ятикласників, які прагнуть вчитися, і розвиток громадського активізму.'],
- ['k','Меценатство','Український католицький університет','Фонд Карпінських підтримує УКУ як меценат.'],
- ['l','Щороку перед Різдвом','Час казок','Благодійний вечір разом зі школою Christy Languages And Art. Кошти йдуть малозабезпеченим сім\'ям.'],
- ['r','Для стипендіатів','Фестиваль ораторського мистецтва','Курс публічних виступів від Ірини Яців, директорки школи лідерства для підлітків «Шанс».'],
- ['k','Цінності','Духовно-патріотичний напрям','Підтримуємо активну, свідому молодь, яка творитиме нову історію України.'],
- ['l','Рух','Спорт','Долучаємося до проєктів фізичного виховання, від шкільних змагань до походів у гори.'],
- ['r','Турбота','Здоров\'я','Допомога людям, які потребують лікування, та підтримка здорового способу життя.'],
- ['k','Творчість','Освіта і мистецтво','Інтелектуальні ігри, фотоконкурси, презентації книжок і зустрічі з людьми, які надихають.']
+ {c:'r',tag:'З 2017 року',t:'Моя перша стипендія',s:'Підтримка дев\'ятикласників, які прагнуть вчитися, і розвиток громадського активізму.',al:0,news:[0,1,10,18,35,32],
+  body:['Програму заснували 2017 року. Вона заохочує дев\'ятикласників до навчання, розвиває громадський активізм і готує до подачі на інші стипендійні програми в майбутньому.','Стипендіати отримують не лише фінансову підтримку. Їх чекають курси ораторського мистецтва й тайм-менеджменту, тренінги з психологами, походи в гори, зустрічі з людьми, які надихають, і спільнота однодумців. Кожен новий набір урочисто нагороджують у колі родин і гостей.']},
+ {c:'k',tag:'Меценатство',t:'Український католицький університет',s:'Фонд Карпінських підтримує УКУ як меценат.',al:23,news:[21,31,36,1],
+  body:['Фонд Карпінських є меценатом Українського католицького університету.','Викладачі УКУ регулярно працюють зі стипендіатами: профорієнтація з о. Павлом Худом, лекції Сергія Трухимовича, зустріч з Юрієм Підлісним про цінності.']},
+ {c:'l',tag:'Щороку перед Різдвом',t:'Час казок',s:'Благодійний вечір разом зі школою Christy Languages And Art.',al:4,news:[],
+  body:['Щороку напередодні Різдва Фонд Карпінських разом зі школою Christy Languages And Art дарує стриянам справжню казку.','«Час казок» — це благодійний вечір, на якому збирають кошти для малозабезпечених сімей.']},
+ {c:'r',tag:'Для стипендіатів',t:'Фестиваль ораторського мистецтва',s:'Курс публічних виступів від Ірини Яців, директорки школи лідерства «Шанс».',al:1,news:[4,24,33,26],
+  body:['Говорити так, щоб тебе почули. Усі стипендіати проходять курс ораторської майстерності з психологинею Іриною Яців, директоркою школи лідерства для підлітків «Шанс».','Фестиваль ораторського мистецтва серед підлітків — це сцена, де вони показують, чого навчилися. Фонд провів уже дев\'ять фестивалів.']},
+ {c:'k',tag:'Цінності',t:'Духовно-патріотичний напрям',s:'Підтримуємо активну, свідому молодь, яка творитиме нову історію України.',al:9,news:[11,12,27],
+  body:['Одна з найважливіших наших місій — підтримка активної патріотичної й духовної молоді. За нею майбутнє, нова й світла історія України.','Фонд підтримує ініціативи на кшталт рекорду з найбільшого живого прапора в Стрию, зустрічі з істориками й письменниками, спільні перегляди українського кіно.']},
+ {c:'l',tag:'Рух',t:'Спорт',s:'Фізичне виховання, походи на Говерлу та Пікуй.',al:15,news:[2,19,25,30,38],
+  body:['Для розвитку сучасного суспільства потрібен і спорт. Тому фонд охоче долучається до проєктів, пов\'язаних із фізичним вихованням.','Наша традиція — спільні походи стипендіатів у Карпати: на Говерлу й Пікуй. Вони гартують витривалість і командний дух.']},
+ {c:'r',tag:'Турбота',t:'Здоров\'я',s:'Допомога лікарням, людям у скруті та військовим.',nw:15,news:[15,6,3,9],
+  body:['Під час пандемії фонд допоміг шести медичним закладам Стрия обладнанням і засобами захисту, а людям, які втратили роботу, — продуктовими наборами.','Після 24 лютого 2022 року фонд підтримує армію медициною, амуніцією й засобами зв\'язку. Для стипендіатів проводимо зустрічі з психологами та курси домедичної допомоги.']},
+ {c:'k',tag:'Творчість',t:'Освіта і мистецтво',s:'Інтелектуальні ігри, фотоконкурси, кіно й зустрічі з людьми, які надихають.',al:12,news:[16,20,17,34,28],
+  body:['Інтелектуальні ігри Best Brain, фотоконкурси про рідне місто, власний фільм «DREAMBORD», тренінги з тайм-менеджменту та знайомство з бізнесом зблизька.','Ми хочемо, щоб підлітки пробували різне і знаходили те, що їм справді до душі.']}
 ];
-document.getElementById('rail').innerHTML=projects.map(([c,t,h,p])=>`<a class="tile ${c}" href="${P}" target="_blank" rel="noopener"><small>${esc(t)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p><span class="go">Детальніше ›</span>${heart}</a>`).join('');
+const pCover=p=>p.al!=null&&AL[p.al]?AL[p.al].p[0][0]:(p.nw!=null&&NW[p.nw]&&NW[p.nw].i[0]||'');
+document.getElementById('rail').innerHTML=projects.map((p,i)=>{const cv=pCover(p);return `<button type="button" class="tile ${p.c}${cv?' pic':''}" data-proj="${i}">${cv?`<span class="bgi">${img(cv,'')}</span>`:''}<small>${esc(p.tag)}</small><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go">Детальніше ›</span></button>`}).join('');
 
-const news=[
- ['Стипендія','XIV нагородження «Моєї першої стипендії»','Нагородження вразило масштабом: до програми долучилися 32 нові учасники.','https://karpinskyy.foundation/en/news-2/the_14th_awarding_of_the_my_first_scholarship_program/'],
- ['Стипендія','XIII нагородження','Наша спільнота росте: тепер у нас 191 стипендіат.',N],
- ['Походи','Сходження на Пікуй 2023','Гори вимагають витримки. Та коли це лякало наших стипендіатів?',N],
- ['Зустрічі','Зустріч з Володимиром Станчишиним','5 серпня до стипендіатів завітав психотерапевт, співзасновник центру «Лабораторія змін».',N],
- ['Сезон','Академічний сезон весна–літо 2023','Насичений сезон для стипендіатів, який почався одразу після нагородження.',N],
- ['Війна','Наші дії після 24 лютого 2022','Ми одразу змінили всі плани й зосередилися на допомозі ЗСУ та українцям.',N]
-];
-document.getElementById('newsList').innerHTML=news.map(([t,h,p,u],i)=>`<a class="post${i===0?' lead':''}" href="${u}" target="_blank" rel="noopener"><span class="tag">${esc(t)}</span><h3>${esc(h)}</h3><p>${esc(p)}</p><span class="more">Читати</span></a>`).join('');
+// zoom photo
+const zImg=document.getElementById('zoomImg');
+if(AL[0]&&AL[0].p[3])zImg.src=src(AL[0].p[3][1]);else document.querySelector('.zoom').hidden=true;
 
-const albums=[
- ['XII нагородження «Моєї першої стипендії»','27.02.2023'],
- ['VII фестиваль ораторського мистецтва','06.12.2022'],
- ['Зустріч із Сергієм Притулою','29.09.2022'],
- ['XI нагородження стипендіатів','07.09.2022'],
- ['Час казок','2021'],
- ['VI фестиваль ораторського мистецтва','08.12.2021'],
- ['Похід на Пікуй','08.08.2020'],
- ['Говерла','09.06.2018']
-];
-const grads=['#d7192d,#8e0b1a','#1d1d1f,#4a1016','#e8394b,#b3101f','#2c2c2e,#d7192d'];
-document.getElementById('albums').innerHTML=albums.map(([h,d],i)=>`<a class="alb" href="${G}" target="_blank" rel="noopener" style="background:linear-gradient(145deg,${grads[i%4]})"><b>${esc(h)}</b><span>${esc(d)}</span></a>`).join('');
+// news list with filter + show more
+const tags=['Усі',...new Set(NW.map(n=>n.g))];
+let tag='Усі',shown=6;
+const chips=document.getElementById('chips');
+chips.innerHTML=tags.map(t=>`<button type="button" aria-pressed="${t==='Усі'}">${esc(t)}</button>`).join('');
+const renderNews=()=>{
+ const list=NW.map((n,i)=>[n,i]).filter(([n])=>tag==='Усі'||n.g===tag);
+ document.getElementById('newsList').innerHTML=list.slice(0,shown).map(([n,i],k)=>{
+  const lead=k===0&&tag==='Усі';
+  const pic=n.i[0]?`<span class="img">${img(n.i[0],'')}</span>`:'';
+  return lead?`<button type="button" class="post lead" data-news="${i}">${pic}<span class="tx"><span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(n.s.split('. ')[0])}.</p><span class="more">Читати</span></span></button>`
+   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(n.s.split('. ')[0])}.</p><span class="more">Читати</span></button>`}).join('');
+ const mb=document.getElementById('newsMore');mb.hidden=list.length<=shown;mb.textContent=`Показати ще новини (${list.length-shown})`;
+};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tag=b.textContent;shown=6;for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b));renderNews()});
+document.getElementById('newsMore').addEventListener('click',()=>{shown+=9;renderNews()});
+renderNews();
 
+// albums
+let albShown=8;
+const renderAlb=()=>{
+ document.getElementById('albums').innerHTML=AL.slice(0,albShown).map((a,i)=>`<button type="button" class="alb" data-album="${i}">${img(a.p[0][0],'')}<b>${esc(a.t)}</b><span>${esc(a.d)} · ${a.p.length} фото</span></button>`).join('');
+ const mb=document.getElementById('albMore');mb.hidden=AL.length<=albShown;
+};
+document.getElementById('albMore').addEventListener('click',()=>{albShown=AL.length;renderAlb()});
+renderAlb();
+document.getElementById('galStat').textContent=`${AL.length} альбомів і ${AL.reduce((s,a)=>s+a.p.length,0).toLocaleString('uk-UA')} фото`;
+
+// sheet (in-site detail view)
+const sheet=document.getElementById('sheet'),body=document.getElementById('sheetBody');
+const thumbs=(list,title)=>`<div class="thumbs">${list.map((p,k)=>`<button type="button" data-lb="${k}" aria-label="Відкрити фото ${k+1}">${img(p[0],'')}</button>`).join('')}</div>`;
+let lbSet=[],lbTitle='';
+const openSheet=(html,set,title)=>{
+ body.innerHTML=html;lbSet=set||[];lbTitle=title||'';
+ if(!sheet.open)sheet.showModal();
+ sheet.scrollTop=0;
+};
+const showNews=i=>{const n=NW[i];if(!n)return;
+ const set=n.i.map(p=>[p,p]);
+ openSheet(`${n.i[0]?`<div class="hero-img">${img(n.i[0],'')}</div>`:''}<div class="in"><span class="tag">${esc(n.g)}</span><h3 id="sheetTitle">${esc(n.t)}</h3><p>${esc(n.s)}</p>${set.length>1?`<h4>Фото</h4>${thumbs(set)}`:''}</div>`,set,n.t)};
+const showAlbum=i=>{const a=AL[i];if(!a)return;
+ openSheet(`<div class="in"><span class="tag">${esc(a.d)} · ${a.p.length} фото</span><h3 id="sheetTitle">${esc(a.t)}</h3>${thumbs(a.p)}</div>`,a.p,a.t)};
+const showProject=i=>{const p=projects[i];if(!p)return;const cv=pCover(p);const a=p.al!=null?AL[p.al]:null;
+ openSheet(`${cv?`<div class="hero-img">${img(a?a.p[0][1]:cv,'')}</div>`:''}<div class="in"><span class="tag">${esc(p.tag)}</span><h3 id="sheetTitle">${esc(p.t)}</h3>${p.body.map(t=>`<p>${esc(t)}</p>`).join('')}${a?`<div class="acts"><button type="button" class="pill" data-album="${p.al}">Дивитися фото · ${a.p.length}</button></div>`:''}${p.news.length?`<h4>Новини проєкту</h4><div class="links">${p.news.filter(k=>NW[k]).map(k=>`<button type="button" data-news="${k}">${esc(NW[k].t)}</button>`).join('')}</div>`:''}</div>`,[],p.t)};
+
+// hash routing: #news-3, #album-5, #project-0
+let fromClick=false;
+const route=()=>{
+ const m=location.hash.match(/^#(news|album|project)-(\d+)$/);
+ if(!m){if(sheet.open)sheet.close();return}
+ const i=+m[2];({news:showNews,album:showAlbum,project:showProject})[m[1]](i);
+};
+const go=h=>{fromClick=true;if(location.hash==='#'+h)route();else location.hash=h};
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-news],[data-album],[data-proj],[data-lb],[data-close]');if(!t)return;
+ if(t.dataset.close!=null){if(t.closest('#lb'))lb.close();else closeSheet();return}
+ if(t.dataset.lb!=null){openLb(+t.dataset.lb);return}
+ if(t.dataset.news!=null)go('news-'+t.dataset.news);
+ else if(t.dataset.album!=null)go('album-'+t.dataset.album);
+ else if(t.dataset.proj!=null)go('project-'+t.dataset.proj);
+});
+const closeSheet=()=>{if(fromClick&&history.length>1){fromClick=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);sheet.close()}};
+sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+sheet.addEventListener('close',()=>{if(/^#(news|album|project)-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)});
+
+// lightbox
+const lb=document.getElementById('lb'),strip=document.getElementById('lbStrip'),cnt=document.getElementById('lbCount');
+let lbCur=0;
+const openLb=k=>{
+ strip.innerHTML=lbSet.map((p,j)=>`<figure><img src="${esc(src(p[1]))}" alt="${esc(lbTitle)}, фото ${j+1}" loading="lazy" decoding="async"></figure>`).join('');
+ document.getElementById('lbTitle').textContent=lbTitle;
+ lb.showModal();
+ requestAnimationFrame(()=>{strip.scrollTo({left:k*strip.clientWidth,behavior:'instant'});lbCur=k;cnt.textContent=`${k+1} / ${lbSet.length}`;strip.focus()});
+};
+const lbGo=d=>{const k=Math.max(0,Math.min(lbSet.length-1,lbCur+d));strip.scrollTo({left:k*strip.clientWidth,behavior:'smooth'})};
+strip.addEventListener('scroll',()=>{const k=Math.round(strip.scrollLeft/strip.clientWidth);if(k!==lbCur){lbCur=k;cnt.textContent=`${k+1} / ${lbSet.length}`}},{passive:true});
+document.getElementById('lbPrev').addEventListener('click',()=>lbGo(-1));
+document.getElementById('lbNext').addEventListener('click',()=>lbGo(1));
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();lbGo(1)}if(e.key==='ArrowLeft'){e.preventDefault();lbGo(-1)}});
+lb.addEventListener('close',()=>{strip.innerHTML=''});
+
+route();
 document.getElementById('yr').textContent=new Date().getFullYear();
 
 // mobile menu
@@ -497,6 +661,8 @@ const onScroll=()=>{
  const prog=reduce?1:Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
  const n=Math.round(prog*words.length);
  words.forEach((w,i)=>w.classList.toggle('lit',i<n));
+ const zf=document.getElementById('zoomFrame');
+ if(zf&&!reduce){const zr=zf.parentNode.getBoundingClientRect();const k=Math.min(1,Math.max(0,(innerHeight-zr.top)/(innerHeight*.9)));const w=Math.min(innerWidth,1120);zf.style.width=`${(innerWidth-44)+(innerWidth-(innerWidth-44))*k}px`;zf.style.maxWidth=`${w+(innerWidth-w)*k}px`;zf.style.borderRadius=`${28*(1-k)}px`}
  let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});
  links.forEach((a,i)=>a.classList.toggle('on',i===cur));
 };
