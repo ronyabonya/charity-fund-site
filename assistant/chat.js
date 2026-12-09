@@ -1,7 +1,7 @@
 // AI assistant widget. Answers come from the Cloudflare Worker in assistant/worker.js.
 (() => {
   // Address of the deployed Cloudflare Worker, e.g. 'https://kf-assistant.<name>.workers.dev'.
-  const AI_URL = '';
+  const AI_URL = 'https://kf-assistant.drugaposhta64.workers.dev';
 
   const EMAIL = 'karpinskyy.fund@gmail.com';
   const SUGGEST = ['Що таке «Моя перша стипендія»?', 'Як стати волонтером?', 'Які останні новини?', 'Як зв\'язатися з фондом?'];
@@ -49,7 +49,7 @@
         const ext = href.startsWith('https:');
         return `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${txt}</a>`;
       })
-      .replace(/(^|[\s(])([\w.+-]+@[\w-]+\.[\w.]+)/g, '$1<a href="mailto:$2">$2</a>');
+      .replace(/(^|[\s(]|<b>)([\w.+-]+@[\w-]+\.[\w.]+)/g, '$1<a href="mailto:$2">$2</a>');
     return md.trim().split(/\n{2,}/).map(block => {
       const lines = block.split('\n');
       if (lines.every(l => /^\s*[-•*]\s+/.test(l))) {
