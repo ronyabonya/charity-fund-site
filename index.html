@@ -270,6 +270,49 @@ footer a:hover{color:var(--ink)}
  .about,.sch,.contact{grid-template-columns:1fr}
  .big{aspect-ratio:auto;min-height:300px}
 }
+/* phones */
+@media(max-width:600px){
+ .band{padding-block:64px}
+ .nav .w{gap:12px}
+ .brand{font-size:15px;white-space:nowrap;min-width:0;padding-block:10px}
+ .nav .pill{min-height:40px;padding:0 14px}
+ .burger{width:44px}
+ .h2{font-size:clamp(32px,9vw,40px)}
+ .tile{min-height:360px;padding:24px}
+ /* news: one column, the lead card stacks its photo above the text */
+ .news{gap:14px;margin-top:32px}
+ .post{padding:20px;border-radius:20px}
+ .post h3{font-size:20px}
+ .post p{font-size:15px}
+ .post.lead{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}
+ .post.lead .img{aspect-ratio:16/10}
+ .post.lead h3{font-size:26px}
+ .post h3,.sheet h3{overflow-wrap:break-word;hyphens:auto}
+ /* filter chips scroll sideways instead of wrapping into rows */
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin:24px -22px 0;padding:0 22px 4px;scrollbar-width:none;scroll-padding-inline:22px}
+ .chips::-webkit-scrollbar{display:none}
+ .chips button{flex:none;min-height:44px}
+ /* gallery: two albums per row */
+ .albums{grid-template-columns:1fr 1fr;gap:10px;margin-top:32px}
+ .alb{aspect-ratio:1;padding:12px;border-radius:14px}
+ .alb b{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .alb span{font-size:12px}
+ .reps,.ways{gap:14px;margin-top:32px}
+ .rep{padding:24px}
+ /* bigger tap targets */
+ .kv a{display:block;padding:8px 0;font-size:18px;white-space:normal;overflow-wrap:anywhere}
+ .soc{padding:18px 20px}
+ footer nav{gap:0 18px}
+ footer nav a{display:inline-flex;align-items:center;min-height:44px}
+ .fsoc a{width:44px;height:44px}
+ /* detail sheet opens as a bottom sheet */
+ .sheet{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:24px 24px 0 0}
+ .sheet .in{padding:22px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+ .sheet .in>p{font-size:17px}
+ .thumbs{grid-template-columns:repeat(3,1fr);gap:6px}
+ .thumbs button{border-radius:8px}
+}
+@media(max-width:370px){.nav .pill{display:none}}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*::before,*::after{animation:none!important;transition:none!important}
