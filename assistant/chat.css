@@ -27,7 +27,7 @@
 .ai-chips button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer;transition:background .2s,border-color .2s}
 .ai-chips button:hover{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
 .ai-form{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
-.ai-form textarea{flex:1;resize:none;max-height:120px;min-height:44px;padding:11px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.4}
+.ai-form textarea{flex:1;resize:none;max-height:120px;min-height:44px;padding:11px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.4}
 .ai-form textarea:focus{outline:none;border-color:var(--red)}
 .ai-form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center;transition:opacity .2s,transform .2s}
 .ai-form button:disabled{opacity:.4;cursor:default}

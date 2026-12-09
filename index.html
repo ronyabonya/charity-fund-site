@@ -319,7 +319,7 @@ footer a:hover{color:var(--ink)}
  .thread path{stroke-dashoffset:0}.pre{opacity:1;transform:none}
 }
 </style>
-<link rel="stylesheet" href="assistant/chat.css?v=1">
+<link rel="stylesheet" href="assistant/chat.css?v=2">
 </head>
 <body>
 
@@ -335,7 +335,7 @@ footer a:hover{color:var(--ink)}
    <li><a href="#contacts">Контакти</a></li>
   </ul>
   <a class="pill" href="#join">Долучитися</a>
-  <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
  </div>
 </header>
 
@@ -511,7 +511,7 @@ footer a:hover{color:var(--ink)}
  <div class="nav2"><button type="button" id="lbPrev" aria-label="Попереднє фото"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="lbCount">1 / 1</span><button type="button" id="lbNext" aria-label="Наступне фото"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </dialog>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 {
 const KF=window.KF||{base:'',albums:[],news:[]};
@@ -551,13 +551,14 @@ const tags=['Усі',...new Set(NW.map(n=>n.g))];
 let tag='Усі',shown=6;
 const chips=document.getElementById('chips');
 chips.innerHTML=tags.map(t=>`<button type="button" aria-pressed="${t==='Усі'}">${esc(t)}</button>`).join('');
+const lede=s=>{const m=s.match(/^.*?[.!?…](?=\s|$)/);return m?m[0]:s};
 const renderNews=()=>{
  const list=NW.map((n,i)=>[n,i]).filter(([n])=>tag==='Усі'||n.g===tag);
  document.getElementById('newsList').innerHTML=list.slice(0,shown).map(([n,i],k)=>{
   const lead=k===0&&tag==='Усі';
   const pic=n.i[0]?`<span class="img">${img(n.i[0],'')}</span>`:'';
-  return lead?`<button type="button" class="post lead" data-news="${i}">${pic}<span class="tx"><span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(n.s.split('. ')[0])}.</p><span class="more">Читати</span></span></button>`
-   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(n.s.split('. ')[0])}.</p><span class="more">Читати</span></button>`}).join('');
+  return lead?`<button type="button" class="post lead" data-news="${i}">${pic}<span class="tx"><span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></span></button>`
+   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></button>`}).join('');
  const mb=document.getElementById('newsMore');mb.hidden=list.length<=shown;mb.textContent=`Показати ще новини (${list.length-shown})`;
 };
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tag=b.textContent;shown=6;for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b));renderNews()});
@@ -596,7 +597,9 @@ let fromClick=false;
 const route=()=>{
  const m=location.hash.match(/^#(news|album|project)-(\d+)$/);
  if(!m){if(sheet.open)sheet.close();return}
- const i=+m[2];({news:showNews,album:showAlbum,project:showProject})[m[1]](i);
+ const i=+m[2];const list={news:NW,album:AL,project:projects}[m[1]];
+ if(!list[i]){history.replaceState(null,'',location.pathname+location.search);if(sheet.open)sheet.close();return}
+ ({news:showNews,album:showAlbum,project:showProject})[m[1]](i);
 };
 const go=h=>{fromClick=true;if(location.hash==='#'+h)route();else location.hash=h};
 addEventListener('hashchange',route);
@@ -635,7 +638,10 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 // mobile menu
 const menu=document.getElementById('menu'),burger=document.getElementById('burger');
 burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',String(o))});
-menu.addEventListener('click',e=>{if(e.target.closest('a')){menu.classList.remove('open');burger.setAttribute('aria-expanded','false')}});
+const closeMenu=()=>{menu.classList.remove('open');burger.setAttribute('aria-expanded','false')};
+menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){closeMenu();burger.focus()}});
+document.addEventListener('click',e=>{if(menu.classList.contains('open')&&!e.target.closest('#menu,#burger'))closeMenu()});
 
 // carousel
 const rail=document.getElementById('rail');
@@ -716,6 +722,6 @@ addEventListener('resize',onScroll);
 onScroll();
 }
 </script>
-<script src="assistant/chat.js?v=2"></script>
+<script src="assistant/chat.js?v=3"></script>
 </body>
 </html>

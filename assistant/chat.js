@@ -43,7 +43,8 @@
   function render(md) {
     const inline = t => esc(t)
       .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, href) => {
+      // the address may itself contain one level of (...)
+      .replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (m, txt, href) => {
         href = href.replace(/&amp;/g, '&');
         if (!safeHref(href)) return txt;
         const ext = href.startsWith('https:');
@@ -139,7 +140,11 @@
   panel.querySelector('.ai-x').addEventListener('click', close);
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
-  form.addEventListener('submit', e => { e.preventDefault(); const t = input.value; input.value = ''; input.style.height = ''; ask(t); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (busy || !input.value.trim()) return;   // keep what was typed while an answer is still coming
+    const t = input.value; input.value = ''; input.style.height = ''; ask(t);
+  });
   input.addEventListener('input', () => {
     send.disabled = busy || !input.value.trim();
     input.style.height = '';
