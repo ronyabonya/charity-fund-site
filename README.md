@@ -11,3 +11,13 @@
 ## Як відкрити
 
 Відкрийте `index.html` у браузері або перейдіть на GitHub Pages цього репозиторію.
+
+## Після зміни новин, альбомів чи проєктів
+
+```
+python tools/build_pages.py         # окремі сторінки news/, projects/ і sitemap.xml
+python assistant/build_knowledge.py # що знає AI-помічник
+python tools/check_site.py          # перевірка HTML, фото й посилань
+```
+
+Ту саму перевірку GitHub Actions запускає після кожної зміни (`.github/workflows/check.yml`).

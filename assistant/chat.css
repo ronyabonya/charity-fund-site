@@ -41,3 +41,4 @@
  .ai-panel{right:0;left:0;bottom:0;width:100%;height:min(88dvh,680px);border-radius:24px 24px 0 0;border-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){.ai-fab,.ai-panel,.ai-msg{transition:none;animation:none}}
+.ai-ts{padding:0 16px}.ai-ts:empty{display:none}

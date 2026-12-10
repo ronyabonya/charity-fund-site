@@ -1,0 +1,39 @@
+# Runs after every change: catches broken HTML, missing photos, wrong links and
+# pages that were not rebuilt. A red cross on the commit in GitHub means look here.
+name: Site check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: HTML, photos and links inside the site
+        run: python tools/check_site.py
+
+      - name: News/project pages and assistant knowledge are up to date
+        run: |
+          python tools/build_pages.py
+          python assistant/build_knowledge.py
+          git diff --stat --exit-code -- news projects sitemap.xml data.js assistant/knowledge.txt || {
+            echo "::error::Run python tools/build_pages.py and python assistant/build_knowledge.py, then commit the result."
+            exit 1
+          }
+
+      - name: Links between local files
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress './**/*.html'
+          fail: true

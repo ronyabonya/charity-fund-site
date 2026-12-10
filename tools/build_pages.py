@@ -1,0 +1,163 @@
+"""Builds a separate HTML page for every news item and project, plus sitemap.xml.
+
+robots.txt only works at the root of a domain (ronyabonya.github.io/robots.txt),
+not inside this project folder, so submit sitemap.xml in Google Search Console instead.
+
+The main page keeps its quick pop-up windows; these pages give every news item
+and project its own address that Google can index and people can share.
+
+Run after any change to data.js or to the projects in index.html:
+    python tools/build_pages.py
+then also:
+    python assistant/build_knowledge.py
+"""
+import html, json, pathlib, re
+
+SITE = 'https://ronyabonya.github.io/charity-fund-site/'
+root = pathlib.Path(__file__).resolve().parent.parent
+page = (root / 'index.html').read_text(encoding='utf8')
+data_path = root / 'data.js'
+data = json.loads(re.sub(r';\s*$', '', data_path.read_text(encoding='utf8').strip().replace('window.KF=', '', 1)))
+
+TR = dict(zip('абвгґдеєжзиіїйклмнопрстуфхцчшщьюя',
+              ['a', 'b', 'v', 'h', 'g', 'd', 'e', 'ie', 'zh', 'z', 'y', 'i', 'i', 'i', 'k', 'l', 'm', 'n', 'o', 'p',
+               'r', 's', 't', 'u', 'f', 'kh', 'ts', 'ch', 'sh', 'shch', '', 'iu', 'ia']))
+
+def slugify(title, taken):
+    s = ''.join(TR.get(c, c) for c in title.lower())
+    s = re.sub(r'[^a-z0-9]+', '-', s).strip('-')[:70].strip('-') or 'page'
+    base, k = s, 2
+    while s in taken:
+        s, k = f'{base}-{k}', k + 1
+    taken.add(s)
+    return s
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+def lede(s, n=160):
+    s = re.sub(r'\s+', ' ', s).strip()
+    if len(s) <= n:
+        return s
+    cut = s[:n].rsplit(' ', 1)[0]
+    return cut.rstrip(',;:—-') + '…'
+
+# projects from the inline script of index.html (same parsing as assistant/build_knowledge.py)
+JS_STR = r"'((?:\\.|[^'\\])*)'"
+def jstr(s): return re.sub(r"\\(.)", r"\1", s)
+js = re.search(r'(?s)const projects=\[(.*?)\n\];', page).group(1)
+projects = []
+for block in re.findall(r"(?s)\{c:.*?body:\[.*?\]\}", js):
+    get = lambda k: (m := re.search(r"\b%s:" % k + JS_STR, block)) and jstr(m.group(1))
+    al = re.search(r"\bal:(\d+)", block)
+    nw = re.search(r"\bnw:(\d+)", block)
+    news = re.search(r"\bnews:\[([\d,\s]*)\]", block)
+    projects.append({
+        't': get('t'), 'tag': get('tag'),
+        'body': [jstr(b) for b in re.findall(JS_STR, re.search(r"(?s)body:\[(.*)\]", block).group(1))],
+        'al': int(al.group(1)) if al else None, 'nw': int(nw.group(1)) if nw else None,
+        'news': [int(x) for x in news.group(1).split(',') if x.strip()] if news else [],
+    })
+
+NEWS, ALBUMS = data['news'], data['albums']
+taken = set()
+for n in NEWS:
+    n['u'] = slugify(n['t'], taken)
+taken = set()
+pslugs = [slugify(p['t'], taken) for p in projects]
+
+CSS = """@font-face{font-family:Inter;font-weight:400 800;font-display:swap;src:url(../fonts/inter-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-weight:400 800;font-display:swap;src:url(../fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--alt:light-dark(#f5f5f7,#111113);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383b);--redtxt:light-dark(#c4122a,#ff4d5e)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:820px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line)}header .w{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px}
+a{color:var(--redtxt)}header a{color:var(--ink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.brand::before{content:'';width:22px;height:22px;border-radius:6px;margin-right:8px;background:#d7192d url(../favicon.svg) center/cover}
+main{padding:40px 0 64px}.tag{color:var(--redtxt);font-size:14px;font-weight:600}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.03em;margin:8px 0 20px}
+h2{font-size:22px;margin:40px 0 14px}.hero{width:100%;border-radius:20px;margin:8px 0 28px;aspect-ratio:3/2;object-fit:cover;background:var(--alt)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.grid a{display:block}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--alt);display:block}
+ul.l{padding-left:20px}ul.l li{margin:6px 0}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:36px;padding:0 20px;border-radius:999px;background:#d7192d;color:#fff;text-decoration:none;font-weight:600}
+footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-block:24px}footer a{color:inherit}"""
+
+def doc(path, title, desc, image, body):
+    url = SITE + path
+    img_url = SITE + 'img/' + image if image else SITE + 'img/og.jpg'
+    return f"""<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(title)} · Фонд Карпінських</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#d7192d">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="Фонд Карпінських">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{esc(img_url)}">
+<meta name="twitter:card" content="summary_large_image">
+<style>{CSS}</style>
+</head>
+<body>
+<header><div class="w"><a class="brand" href="../">Фонд Карпінських</a><a href="../#news">Усі новини</a></div></header>
+<main><div class="w">
+{body}
+</div></main>
+<footer><div class="w">© Благодійна організація «Фонд Карпінських», Стрий · <a href="mailto:karpinskyy.fund@gmail.com">karpinskyy.fund@gmail.com</a> · Хочете прибрати своє фото з сайту? <a href="mailto:karpinskyy.fund@gmail.com?subject=%D0%9F%D1%80%D0%B8%D0%B1%D1%80%D0%B0%D1%82%D0%B8%20%D1%84%D0%BE%D1%82%D0%BE%20%D0%B7%20%D1%81%D0%B0%D0%B9%D1%82%D1%83">Напишіть нам</a>.</div></footer>
+</body>
+</html>
+"""
+
+def photos(list_):
+    return '<div class="grid">' + ''.join(
+        f'<a href="../img/{esc(big)}"><img src="../img/{esc(small)}" alt="Фото {k + 1}" loading="lazy" decoding="async"></a>'
+        for k, (small, big) in enumerate(list_)) + '</div>'
+
+pages = {}
+for i, n in enumerate(NEWS):
+    hero = f'<img class="hero" src="../img/{esc(n["i"][0])}" alt="">' if n['i'] else ''
+    more = f'<h2>Фото</h2>{photos([(p, p) for p in n["i"][1:]])}' if len(n['i']) > 1 else ''
+    body = (f'<span class="tag">{esc(n["g"])}</span><h1>{esc(n["t"])}</h1>{hero}<p>{esc(n["s"])}</p>{more}'
+            f'<a class="back" href="../#news-{i}">Відкрити на головній сторінці</a>')
+    pages[f'news/{n["u"]}.html'] = doc(f'news/{n["u"]}.html', n['t'], lede(n['s']), n['i'][0] if n['i'] else '', body)
+
+for i, (p, slug) in enumerate(zip(projects, pslugs)):
+    a = ALBUMS[p['al']] if p['al'] is not None and p['al'] < len(ALBUMS) else None
+    cover = a['p'][0][1] if a else (NEWS[p['nw']]['i'][0] if p['nw'] is not None and NEWS[p['nw']]['i'] else '')
+    hero = f'<img class="hero" src="../img/{esc(cover)}" alt="">' if cover else ''
+    text = ''.join(f'<p>{esc(t)}</p>' for t in p['body'])
+    news = [k for k in p['news'] if k < len(NEWS)]
+    links = ('<h2>Новини проєкту</h2><ul class="l">' + ''.join(
+        f'<li><a href="../news/{NEWS[k]["u"]}.html">{esc(NEWS[k]["t"])}</a></li>' for k in news) + '</ul>') if news else ''
+    gallery = f'<h2>Фото · {len(a["p"])}</h2>{photos(a["p"][:24])}' if a else ''
+    body = (f'<span class="tag">{esc(p["tag"])}</span><h1>{esc(p["t"])}</h1>{hero}{text}{links}{gallery}'
+            f'<a class="back" href="../#project-{i}">Відкрити на головній сторінці</a>')
+    pages[f'projects/{slug}.html'] = doc(f'projects/{slug}.html', p['t'], lede(' '.join(p['body'])), cover, body)
+
+# write pages, remove pages of deleted items
+for folder in ('news', 'projects'):
+    (root / folder).mkdir(exist_ok=True)
+    for old in (root / folder).glob('*.html'):
+        if f'{folder}/{old.name}' not in pages:
+            old.unlink()
+for rel, content in pages.items():
+    (root / rel).write_text(content, encoding='utf8', newline='\n')
+
+# slugs go back into data.js so the pop-ups can link to the pages
+data['pu'] = pslugs
+data_path.write_text('window.KF=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n',
+                     encoding='utf8', newline='\n')
+
+urls = [SITE] + [SITE + rel for rel in pages]
+(root / 'sitemap.xml').write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + ''.join(f'  <url><loc>{esc(u)}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf8', newline='\n')
+print(len(pages), 'pages,', len(urls), 'URLs in sitemap')

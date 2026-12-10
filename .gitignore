@@ -1,1 +1,8 @@
 .claude/
+
+# secrets must never be committed (KF-005)
+.env
+.env.*
+.dev.vars
+*.key
+*.pem

@@ -2,6 +2,9 @@
 (() => {
   // Address of the deployed Cloudflare Worker, e.g. 'https://kf-assistant.<name>.workers.dev'.
   const AI_URL = 'https://kf-assistant.drugaposhta64.workers.dev';
+  // Optional Cloudflare Turnstile site key (bot check). Leave '' to switch it off.
+  // When set, also add the secret TURNSTILE_SECRET to the Worker (see assistant/README.md).
+  const TURNSTILE_SITEKEY = '';
 
   const EMAIL = 'karpinskyy.fund@gmail.com';
   const SUGGEST = ['Що таке «Моя перша стипендія»?', 'Як стати волонтером?', 'Які останні новини?', 'Як зв\'язатися з фондом?'];
@@ -24,6 +27,7 @@
     <div class="ai-chips"></div>
     <form class="ai-form"><textarea rows="1" maxlength="1000" placeholder="Запитайте про фонд…" aria-label="Ваше запитання"></textarea>
       <button type="submit" aria-label="Надіслати" disabled><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+    <div class="ai-ts"></div>
     <p class="ai-note">Не надсилайте особистих даних. Точні відповіді: <a href="mailto:${EMAIL}">${EMAIL}</a></p>`;
   document.body.append(fab, panel);
 
@@ -73,9 +77,43 @@
     chips.innerHTML = SUGGEST.map(s => `<button type="button">${esc(s)}</button>`).join('');
   }
 
+  // Turnstile: an invisible check that the visitor is a person. A token works once,
+  // so a fresh one is requested after every question.
+  let tsId = null, tsToken = '', tsLoading = false;
+  const tsWait = [];
+  function loadTurnstile() {
+    if (!TURNSTILE_SITEKEY || tsId !== null || tsLoading) return;
+    tsLoading = true;
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true;
+    s.onload = () => {
+      tsId = window.turnstile.render(panel.querySelector('.ai-ts'), {
+        sitekey: TURNSTILE_SITEKEY, appearance: 'interaction-only', size: 'flexible',
+        callback: t => { const w = tsWait.shift(); if (w) w(t); else tsToken = t; },
+        'expired-callback': () => { tsToken = ''; },
+      });
+    };
+    document.head.append(s);
+  }
+  function humanToken() {
+    if (!TURNSTILE_SITEKEY) return Promise.resolve(undefined);
+    loadTurnstile();
+    if (tsToken) { const t = tsToken; tsToken = ''; return Promise.resolve(t); }
+    return new Promise(res => {
+      const f = t => res(t);
+      tsWait.push(f);
+      setTimeout(() => { const k = tsWait.indexOf(f); if (k >= 0) { tsWait.splice(k, 1); res(''); } }, 15000);
+    });
+  }
+  function nextToken() {
+    if (tsId !== null) try { window.turnstile.reset(tsId); } catch (_) { /* widget gone */ }
+  }
+
   let greeted = false;
   function open() {
     panel.hidden = false;
+    loadTurnstile();
     fab.classList.add('hide');
     if (!greeted) {
       greeted = true;
@@ -102,10 +140,12 @@
     let answer = '';
     try {
       if (!AI_URL) throw new Error('not configured');
+      const token = await humanToken();
+      nextToken();
       const r = await fetch(AI_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(-12) }),
+        body: JSON.stringify({ messages: history.slice(-12), token }),
       });
       if (!r.ok || !r.body) {
         const e = await r.json().catch(() => ({}));

@@ -8,6 +8,14 @@
 //
 // What the assistant knows comes from assistant/knowledge.txt on the live site
 // (built by assistant/build_knowledge.py), so content updates need no redeploy.
+//
+// Protection against a big bill (see assistant/README.md):
+//  1. A monthly spend limit in the Claude Console: the only hard cap on cost.
+//  2. Optional Rate Limiting binding named RATE_LIMITER: one limit shared by all
+//     Worker copies. Without it each copy counts visitors in its own memory.
+//  3. Optional Cloudflare Turnstile: set the secret TURNSTILE_SECRET here and the
+//     site key in TURNSTILE_SITEKEY in assistant/chat.js. Then scripts that don't
+//     run a real browser can't ask questions.
 
 const SITE = 'https://ronyabonya.github.io/charity-fund-site/';
 const KNOWLEDGE_URL = SITE + 'assistant/knowledge.txt';
@@ -16,10 +24,11 @@ const ALLOWED_ORIGINS = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
 ];
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-sonnet-5-5';   // fast and ~2.5x cheaper than Opus; plenty for questions about the fund
 const MAX_TURNS = 12;          // messages of history sent to the model
 const MAX_CHARS = 1000;        // per visitor message
-const RATE_LIMIT = 20;         // requests per IP per window (per Worker instance)
+const MAX_TOKENS = 800;        // answers are 1-4 sentences
+const RATE_LIMIT = 20;         // requests per IP per window (fallback when there is no RATE_LIMITER binding)
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 
 const INSTRUCTIONS = `Ти — привітний помічник на сайті благодійної організації «Фонд Карпінських» зі Стрия.
@@ -47,7 +56,10 @@ async function getKnowledge() {
 }
 
 const hits = new Map();
-function rateLimited(ip) {
+async function rateLimited(env, ip) {
+  if (env.RATE_LIMITER) {
+    try { return !(await env.RATE_LIMITER.limit({ key: ip })).success; } catch (_) { /* fall back to memory */ }
+  }
   const now = Date.now();
   const list = (hits.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
   list.push(now);
@@ -56,11 +68,28 @@ function rateLimited(ip) {
   return list.length > RATE_LIMIT;
 }
 
+// Cloudflare Turnstile: checks the token the widget gave the visitor's browser.
+async function humanCheck(secret, token, ip) {
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  try {
+    const form = new FormData();
+    form.append('secret', secret);
+    form.append('response', token);
+    form.append('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
+    return (await r.json()).success === true;
+  } catch (e) {
+    console.log('turnstile check failed', String(e));
+    return false;
+  }
+}
+
 function cors(origin) {
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
 }
@@ -95,8 +124,12 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (request.method !== 'POST') return fail(405, 'Use POST', origin);
     if (!ALLOWED_ORIGINS.includes(origin)) return fail(403, 'Origin not allowed', origin);
-    if (!env.ANTHROPIC_API_KEY) return fail(500, 'ANTHROPIC_API_KEY secret is not set', origin);
-    if (rateLimited(request.headers.get('CF-Connecting-IP') || 'unknown')) {
+    if (!env.ANTHROPIC_API_KEY) {
+      console.log('ANTHROPIC_API_KEY secret is not set');
+      return fail(503, 'Помічник зараз недоступний.', origin);
+    }
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    if (await rateLimited(env, ip)) {
       return fail(429, 'Забагато запитань поспіль. Спробуйте за кілька хвилин.', origin);
     }
 
@@ -104,6 +137,9 @@ export default {
     try { body = await request.json(); } catch (_) { return fail(400, 'Bad JSON', origin); }
     const messages = cleanMessages(body && body.messages);
     if (!messages) return fail(400, 'No question', origin);
+    if (env.TURNSTILE_SECRET && !(await humanCheck(env.TURNSTILE_SECRET, body.token, ip))) {
+      return fail(403, 'Не вдалося перевірити, що ви не робот. Оновіть сторінку й спробуйте ще раз.', origin);
+    }
 
     const facts = await getKnowledge();
     const upstream = await fetch('https://api.anthropic.com/v1/messages', {
@@ -116,8 +152,9 @@ export default {
       },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 2000,
+        max_tokens: MAX_TOKENS,
         stream: true,
+        thinking: { type: 'between_tools' },   // Sonnet 5.5: answer straight away, no thinking tokens
         output_config: { effort: 'low' },
         fallbacks: 'default',
         // The instructions and site facts are identical for every visitor, so
