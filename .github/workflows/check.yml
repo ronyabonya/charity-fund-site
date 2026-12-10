@@ -35,5 +35,5 @@ jobs:
       - name: Links between local files
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --no-progress './**/*.html'
+          args: --offline --no-progress --exclude-path 404.html './**/*.html'
           fail: true

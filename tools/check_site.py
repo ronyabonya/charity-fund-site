@@ -7,6 +7,7 @@ import re, json, os, sys, html, glob
 from html.parser import HTMLParser
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 page = open('index.html', encoding='utf8').read()
+appjs = open('app.js', encoding='utf8').read()
 raw = open('data.js', encoding='utf8').read().strip()
 KF = json.loads(re.sub(r';\s*$', '', raw.replace('window.KF=', '', 1)))
 issues = []
@@ -75,7 +76,7 @@ if missing: issues.append(f'TOTAL missing images: {missing}')
 NA, NN = len(KF['albums']), len(KF['news'])
 for m in re.finditer(r'data-news="(\d+)"', page):
     if int(m.group(1)) >= NN: issues.append(f'data-news={m.group(1)} out of range')
-js = re.search(r'(?s)const projects=\[(.*?)\n\];', page).group(1)
+js = re.search(r'(?s)const projects=\[(.*?)\n\];', appjs).group(1)
 for m in re.finditer(r'\bal:(\d+)', js):
     if int(m.group(1)) >= NA: issues.append(f'project al:{m.group(1)} out of range')
 for m in re.finditer(r'\bnw:(\d+)', js):

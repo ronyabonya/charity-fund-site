@@ -28,7 +28,7 @@
     <form class="ai-form"><textarea rows="1" maxlength="1000" placeholder="Запитайте про фонд…" aria-label="Ваше запитання"></textarea>
       <button type="submit" aria-label="Надіслати" disabled><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
     <div class="ai-ts"></div>
-    <p class="ai-note">Не надсилайте особистих даних. Точні відповіді: <a href="mailto:${EMAIL}">${EMAIL}</a></p>`;
+    <p class="ai-note">Не надсилайте особистих даних (<a href="privacy.html">як ми їх обробляємо</a>). Точні відповіді: <a href="mailto:${EMAIL}">${EMAIL}</a></p>`;
   document.body.append(fab, panel);
 
   const log = panel.querySelector('.ai-log');

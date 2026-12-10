@@ -16,6 +16,7 @@ import html, json, pathlib, re
 SITE = 'https://ronyabonya.github.io/charity-fund-site/'
 root = pathlib.Path(__file__).resolve().parent.parent
 page = (root / 'index.html').read_text(encoding='utf8')
+appjs = (root / 'app.js').read_text(encoding='utf8')  # the projects live in the main script
 data_path = root / 'data.js'
 data = json.loads(re.sub(r';\s*$', '', data_path.read_text(encoding='utf8').strip().replace('window.KF=', '', 1)))
 
@@ -45,7 +46,7 @@ def lede(s, n=160):
 # projects from the inline script of index.html (same parsing as assistant/build_knowledge.py)
 JS_STR = r"'((?:\\.|[^'\\])*)'"
 def jstr(s): return re.sub(r"\\(.)", r"\1", s)
-js = re.search(r'(?s)const projects=\[(.*?)\n\];', page).group(1)
+js = re.search(r'(?s)const projects=\[(.*?)\n\];', appjs).group(1)
 projects = []
 for block in re.findall(r"(?s)\{c:.*?body:\[.*?\]\}", js):
     get = lambda k: (m := re.search(r"\b%s:" % k + JS_STR, block)) and jstr(m.group(1))
@@ -91,6 +92,8 @@ def doc(path, title, desc, image, body):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{esc(title)} · Фонд Карпінських</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
@@ -111,7 +114,7 @@ def doc(path, title, desc, image, body):
 <main><div class="w">
 {body}
 </div></main>
-<footer><div class="w">© Благодійна організація «Фонд Карпінських», Стрий · <a href="mailto:karpinskyy.fund@gmail.com">karpinskyy.fund@gmail.com</a> · Хочете прибрати своє фото з сайту? <a href="mailto:karpinskyy.fund@gmail.com?subject=%D0%9F%D1%80%D0%B8%D0%B1%D1%80%D0%B0%D1%82%D0%B8%20%D1%84%D0%BE%D1%82%D0%BE%20%D0%B7%20%D1%81%D0%B0%D0%B9%D1%82%D1%83">Напишіть нам</a>.</div></footer>
+<footer><div class="w">© Благодійна організація «Фонд Карпінських», Стрий · <a href="mailto:karpinskyy.fund@gmail.com">karpinskyy.fund@gmail.com</a> · Хочете прибрати своє фото з сайту? <a href="mailto:karpinskyy.fund@gmail.com?subject=%D0%9F%D1%80%D0%B8%D0%B1%D1%80%D0%B0%D1%82%D0%B8%20%D1%84%D0%BE%D1%82%D0%BE%20%D0%B7%20%D1%81%D0%B0%D0%B9%D1%82%D1%83">Напишіть нам</a>. <a href="../privacy.html">Конфіденційність</a></div></footer>
 </body>
 </html>
 """
@@ -156,7 +159,7 @@ data['pu'] = pslugs
 data_path.write_text('window.KF=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n',
                      encoding='utf8', newline='\n')
 
-urls = [SITE] + [SITE + rel for rel in pages]
+urls = [SITE, SITE + 'privacy.html'] + [SITE + rel for rel in pages]
 (root / 'sitemap.xml').write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{esc(u)}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf8', newline='\n')

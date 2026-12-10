@@ -7,6 +7,7 @@ import json, re, html, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 page = (root / 'index.html').read_text(encoding='utf8')
+appjs = (root / 'app.js').read_text(encoding='utf8')  # the projects live in the main script
 raw = (root / 'data.js').read_text(encoding='utf8').strip()
 data = json.loads(re.sub(r';\s*$', '', raw.replace('window.KF=', '', 1)))
 
@@ -26,7 +27,7 @@ for sid, name in [('hero', 'Головний екран'), ('mission', 'Місі
     if m:
         out += ['## %s (розділ #%s)' % (name, sid), text(m.group(0)), '']
 
-js = re.search(r'(?s)const projects=\[(.*?)\n\];', page).group(1)
+js = re.search(r'(?s)const projects=\[(.*?)\n\];', appjs).group(1)
 JS_STR = r"'((?:\\.|[^'\\])*)'"   # a single-quoted JS string with \' escapes
 def jstr(s): return re.sub(r"\\(.)", r"\1", s)
 out.append('## Проєкти (кожен відкривається за адресою #project-N)')

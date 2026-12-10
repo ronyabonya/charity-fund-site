@@ -1,0 +1,227 @@
+// Main script of the site (kept in its own file so the Content-Security-Policy
+// can forbid inline scripts). Data comes from data.js.
+{
+const KF=window.KF||{base:'',albums:[],news:[]};
+const B=KF.base, AL=KF.albums, NW=KF.news;
+// album dates are stored as 2023-02-27, 2019-06 or 2021
+const MON=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
+const fmtDate=d=>{const m=String(d).match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);if(!m)return d;return m[3]?`${m[3]}.${m[2]}.${m[1]}`:m[2]?`${MON[+m[2]-1]} ${m[1]}`:m[1]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src=p=>B+p;
+const img=(p,alt,cls='ph')=>`<img class="${cls}" src="${esc(src(p))}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+
+const projects=[
+ {c:'r',tag:'З 2017 року',t:'Моя перша стипендія',s:'Підтримка дев\'ятикласників, які прагнуть вчитися, і розвиток громадського активізму.',al:0,news:[0,1,10,18,35,32],
+  body:['Програму заснували 2017 року. Вона заохочує дев\'ятикласників до навчання, розвиває громадський активізм і готує до подачі на інші стипендійні програми в майбутньому.','Стипендіати отримують не лише фінансову підтримку. Їх чекають курси ораторського мистецтва й тайм-менеджменту, тренінги з психологами, походи в гори, зустрічі з людьми, які надихають, і спільнота однодумців. Кожен новий набір урочисто нагороджують у колі родин і гостей.']},
+ {c:'k',tag:'Меценатство',t:'Український католицький університет',s:'Фонд Карпінських підтримує УКУ як меценат.',al:23,news:[21,31,36,1],
+  body:['Фонд Карпінських є меценатом Українського католицького університету.','Викладачі УКУ регулярно працюють зі стипендіатами: профорієнтація з о. Павлом Худом, лекції Сергія Трухимовича, зустріч з Юрієм Підлісним про цінності.']},
+ {c:'l',tag:'Щороку перед Різдвом',t:'Час казок',s:'Благодійний вечір разом зі школою Christy Languages And Art.',al:7,news:[],
+  body:['Щороку напередодні Різдва Фонд Карпінських разом зі школою Christy Languages And Art дарує стриянам справжню казку.','«Час казок» — це благодійний вечір, на якому збирають кошти для малозабезпечених сімей.']},
+ {c:'r',tag:'Для стипендіатів',t:'Фестиваль ораторського мистецтва',s:'Курс публічних виступів від Ірини Яців, директорки школи лідерства «Шанс».',al:1,news:[4,24,33,26],
+  body:['Говорити так, щоб тебе почули. Усі стипендіати проходять курс ораторської майстерності з психологинею Іриною Яців, директоркою школи лідерства для підлітків «Шанс».','Фестиваль ораторського мистецтва серед підлітків — це сцена, де вони показують, чого навчилися. Фонд провів уже дев\'ять фестивалів.']},
+ {c:'k',tag:'Цінності',t:'Духовно-патріотичний напрям',s:'Підтримуємо активну, свідому молодь, яка творитиме нову історію України.',al:10,news:[11,12,27],
+  body:['Одна з найважливіших наших місій — підтримка активної патріотичної й духовної молоді. За нею майбутнє, нова й світла історія України.','Фонд підтримує ініціативи на кшталт рекорду з найбільшого живого прапора в Стрию, зустрічі з істориками й письменниками, спільні перегляди українського кіно.']},
+ {c:'l',tag:'Рух',t:'Спорт',s:'Фізичне виховання, походи на Говерлу та Пікуй.',al:14,news:[2,19,25,30,38],
+  body:['Для розвитку сучасного суспільства потрібен і спорт. Тому фонд охоче долучається до проєктів, пов\'язаних із фізичним вихованням.','Наша традиція — спільні походи стипендіатів у Карпати: на Говерлу й Пікуй. Вони гартують витривалість і командний дух.']},
+ {c:'r',tag:'Турбота',t:'Здоров\'я',s:'Допомога лікарням, людям у скруті та військовим.',nw:15,news:[15,6,3,9],
+  body:['Під час пандемії фонд допоміг шести медичним закладам Стрия обладнанням і засобами захисту, а людям, які втратили роботу, — продуктовими наборами.','Після 24 лютого 2022 року фонд підтримує армію медициною, амуніцією й засобами зв\'язку. Для стипендіатів проводимо зустрічі з психологами та курси домедичної допомоги.']},
+ {c:'k',tag:'Творчість',t:'Освіта і мистецтво',s:'Інтелектуальні ігри, фотоконкурси, кіно й зустрічі з людьми, які надихають.',al:11,news:[16,20,17,34,28],
+  body:['Інтелектуальні ігри Best Brain, фотоконкурси про рідне місто, власний фільм «DREAMBORD», тренінги з тайм-менеджменту та знайомство з бізнесом зблизька.','Ми хочемо, щоб підлітки пробували різне і знаходили те, що їм справді до душі.']}
+];
+const pCover=p=>p.al!=null&&AL[p.al]?AL[p.al].p[0][0]:(p.nw!=null&&NW[p.nw]&&NW[p.nw].i[0]||'');
+document.getElementById('rail').innerHTML=projects.map((p,i)=>{const cv=pCover(p);return `<button type="button" class="tile ${p.c}${cv?' pic':''}" data-proj="${i}">${cv?`<span class="bgi">${img(cv,'')}</span>`:''}<small>${esc(p.tag)}</small><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go">Детальніше ›</span></button>`}).join('');
+
+// zoom photo
+const zImg=document.getElementById('zoomImg');
+const zp=NW[0]&&NW[0].i.find(p=>/-1024x|-768x/.test(p));
+if(zp)zImg.src=src(zp);else document.querySelector('.zoom').hidden=true;
+
+// news list with filter + show more
+const tags=['Усі',...new Set(NW.map(n=>n.g))];
+let tag='Усі',shown=6;
+const chips=document.getElementById('chips');
+chips.innerHTML=tags.map(t=>`<button type="button" aria-pressed="${t==='Усі'}">${esc(t)}</button>`).join('');
+// first sentence for the card; skips abbreviations like «о.», «м.», «вул.» and keeps it short
+const ABBR=/(?:^|[\s(«])(?:[А-ЯІЇЄҐA-Zа-яіїєґ]|вул|ім|св|ст|пр|просп|обл|р|рр|с|см|тис|грн|див|т\.\s?д|т\.\s?п)\.$/;
+const lede=s=>{
+ const re=/[.!?…](?=\s|$)/g;let m;
+ while((m=re.exec(s))){const cut=s.slice(0,m.index+1);if(m[0]!=='.'||!ABBR.test(cut))return cut.length>170?short(s):cut}
+ return short(s)};
+const short=s=>{if(s.length<=150)return s;const c=s.slice(0,150);return c.slice(0,c.lastIndexOf(' ')).replace(/[,;:—–-]+$/,'')+'…'};
+const renderNews=()=>{
+ const list=NW.map((n,i)=>[n,i]).filter(([n])=>tag==='Усі'||n.g===tag);
+ document.getElementById('newsList').innerHTML=list.slice(0,shown).map(([n,i],k)=>{
+  const lead=k===0&&tag==='Усі';
+  const pic=n.i[0]?`<span class="img">${img(n.i[0],'')}</span>`:'';
+  return lead?`<button type="button" class="post lead" data-news="${i}">${pic}<span class="tx"><span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></span></button>`
+   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></button>`}).join('');
+ const mb=document.getElementById('newsMore');mb.hidden=list.length<=shown;mb.textContent=`Показати ще новини (${list.length-shown})`;
+};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tag=b.textContent;shown=6;for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b));renderNews()});
+document.getElementById('newsMore').addEventListener('click',()=>{shown+=9;renderNews()});
+renderNews();
+
+// albums
+let albShown=8;
+const renderAlb=()=>{
+ document.getElementById('albums').innerHTML=AL.slice(0,albShown).map((a,i)=>`<button type="button" class="alb" data-album="${i}">${img(a.p[0][0],'')}<b>${esc(a.t)}</b><span>${esc(fmtDate(a.d))} · ${a.p.length} фото</span></button>`).join('');
+ const mb=document.getElementById('albMore');mb.hidden=AL.length<=albShown;
+};
+document.getElementById('albMore').addEventListener('click',()=>{albShown=AL.length;renderAlb()});
+renderAlb();
+document.getElementById('galStat').textContent=`${AL.length} альбомів і ${AL.reduce((s,a)=>s+a.p.length,0).toLocaleString('uk-UA')} фото`;
+
+// sheet (in-site detail view)
+const sheet=document.getElementById('sheet'),body=document.getElementById('sheetBody');
+const thumbs=(list,title)=>`<div class="thumbs">${list.map((p,k)=>`<button type="button" data-lb="${k}" aria-label="Відкрити фото ${k+1}">${img(p[0],'')}</button>`).join('')}</div>`;
+let lbSet=[],lbTitle='';
+const openSheet=(html,set,title)=>{
+ body.innerHTML=html;lbSet=set||[];lbTitle=title||'';
+ if(!sheet.open)sheet.showModal();
+ sheet.scrollTop=0;
+};
+const showNews=i=>{const n=NW[i];if(!n)return;
+ const set=n.i.map(p=>[p,p]);
+ openSheet(`${n.i[0]?`<div class="hero-img">${img(n.i[0],'')}</div>`:''}<div class="in"><span class="tag">${esc(n.g)}</span><h3 id="sheetTitle">${esc(n.t)}</h3><p>${esc(n.s)}</p>${set.length>1?`<h4>Фото</h4>${thumbs(set)}`:''}${n.u?`<a class="perma" href="news/${esc(n.u)}.html">Окрема сторінка новини</a>`:''}</div>`,set,n.t)};
+const showAlbum=i=>{const a=AL[i];if(!a)return;
+ openSheet(`<div class="in"><span class="tag">${esc(fmtDate(a.d))} · ${a.p.length} фото</span><h3 id="sheetTitle">${esc(a.t)}</h3>${thumbs(a.p)}</div>`,a.p,a.t)};
+const showProject=i=>{const p=projects[i];if(!p)return;const cv=pCover(p);const a=p.al!=null?AL[p.al]:null;
+ openSheet(`${cv?`<div class="hero-img">${img(a?a.p[0][1]:cv,'')}</div>`:''}<div class="in"><span class="tag">${esc(p.tag)}</span><h3 id="sheetTitle">${esc(p.t)}</h3>${p.body.map(t=>`<p>${esc(t)}</p>`).join('')}${a?`<div class="acts"><button type="button" class="pill" data-album="${p.al}">Дивитися фото · ${a.p.length}</button></div>`:''}${p.news.length?`<h4>Новини проєкту</h4><div class="links">${p.news.filter(k=>NW[k]).map(k=>`<button type="button" data-news="${k}">${esc(NW[k].t)}</button>`).join('')}</div>`:''}${KF.pu&&KF.pu[i]?`<a class="perma" href="projects/${esc(KF.pu[i])}.html">Окрема сторінка проєкту</a>`:''}</div>`,[],p.t)};
+
+// hash routing: #news-3, #album-5, #project-0
+let fromClick=false;
+const route=()=>{
+ const m=location.hash.match(/^#(news|album|project)-(\d+)$/);
+ if(!m){if(sheet.open)sheet.close();return}
+ const i=+m[2];const list={news:NW,album:AL,project:projects}[m[1]];
+ if(!list[i]){history.replaceState(null,'',location.pathname+location.search);if(sheet.open)sheet.close();return}
+ ({news:showNews,album:showAlbum,project:showProject})[m[1]](i);
+};
+const go=h=>{fromClick=true;if(location.hash==='#'+h)route();else location.hash=h};
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-news],[data-album],[data-proj],[data-lb],[data-close]');if(!t)return;
+ if(t.dataset.close!=null){if(t.closest('#lb'))lb.close();else closeSheet();return}
+ if(t.dataset.lb!=null){openLb(+t.dataset.lb);return}
+ if(t.dataset.news!=null)go('news-'+t.dataset.news);
+ else if(t.dataset.album!=null)go('album-'+t.dataset.album);
+ else if(t.dataset.proj!=null)go('project-'+t.dataset.proj);
+});
+const closeSheet=()=>{if(fromClick&&history.length>1){fromClick=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);sheet.close()}};
+sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+sheet.addEventListener('close',()=>{if(/^#(news|album|project)-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)});
+
+// lightbox
+const lb=document.getElementById('lb'),strip=document.getElementById('lbStrip'),cnt=document.getElementById('lbCount');
+let lbCur=0;
+const openLb=k=>{
+ strip.innerHTML=lbSet.map((p,j)=>`<figure><img src="${esc(src(p[1]))}" alt="${esc(lbTitle)}, фото ${j+1}" loading="lazy" decoding="async"></figure>`).join('');
+ document.getElementById('lbTitle').textContent=lbTitle;
+ lb.showModal();
+ requestAnimationFrame(()=>{strip.scrollTo({left:k*strip.clientWidth,behavior:'instant'});lbCur=k;cnt.textContent=`${k+1} / ${lbSet.length}`;strip.focus()});
+};
+const lbGo=d=>{const k=Math.max(0,Math.min(lbSet.length-1,lbCur+d));strip.scrollTo({left:k*strip.clientWidth,behavior:'smooth'})};
+strip.addEventListener('scroll',()=>{const k=Math.round(strip.scrollLeft/strip.clientWidth);if(k!==lbCur){lbCur=k;cnt.textContent=`${k+1} / ${lbSet.length}`}},{passive:true});
+document.getElementById('lbPrev').addEventListener('click',()=>lbGo(-1));
+document.getElementById('lbNext').addEventListener('click',()=>lbGo(1));
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();lbGo(1)}if(e.key==='ArrowLeft'){e.preventDefault();lbGo(-1)}});
+lb.addEventListener('close',()=>{strip.innerHTML=''});
+
+route();
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+// mobile menu
+const menu=document.getElementById('menu'),burger=document.getElementById('burger');
+burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',String(o))});
+const closeMenu=()=>{menu.classList.remove('open');burger.setAttribute('aria-expanded','false')};
+menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){closeMenu();burger.focus()}});
+document.addEventListener('click',e=>{if(menu.classList.contains('open')&&!e.target.closest('#menu,#burger'))closeMenu()});
+
+// carousel
+const rail=document.getElementById('rail');
+const step=d=>{const t=rail.querySelector('.tile');rail.scrollBy({left:d*((t?t.offsetWidth:320)+20),behavior:'smooth'})};
+for(const b of document.querySelectorAll('.arrows button'))b.addEventListener('click',()=>step(+b.dataset.dir));
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+
+// copy email
+const copyBtn=document.getElementById('copy');
+copyBtn.addEventListener('click',()=>{
+ const t=document.getElementById('mail').textContent;
+ const ok=()=>{copyBtn.textContent='Скопійовано';setTimeout(()=>copyBtn.textContent='Скопіювати адресу',1800)};
+ const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent='Виділено, натисніть Ctrl+C'};
+ try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}
+});
+
+const ibanBtn=document.getElementById('copyIban');
+ibanBtn.addEventListener('click',()=>{
+ const el=document.getElementById('iban'),t=el.textContent.trim();
+ const ok=()=>{ibanBtn.textContent='IBAN скопійовано';setTimeout(()=>ibanBtn.textContent='Скопіювати IBAN',1800)};
+ const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);ibanBtn.textContent='Виділено, натисніть Ctrl+C'};
+ try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}
+});
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// split mission text into words
+const mp=document.querySelector('[data-words]');
+const words=[];
+for(const node of [...mp.childNodes]){
+ const red=node.nodeType===1;
+ const frag=document.createDocumentFragment();
+ node.textContent.split(/(\s+)/).forEach(w=>{
+  if(!w)return;
+  if(/^\s+$/.test(w)){frag.append(w);return}
+  const s=document.createElement('span');s.textContent=w;if(red)s.className='red';frag.append(s);words.push(s);
+ });
+ node.replaceWith(frag);
+}
+
+// count-up numbers
+const counted=new WeakSet();
+const countUp=el=>{
+ if(counted.has(el))return;counted.add(el);
+ const end=+el.dataset.count;if(reduce){el.textContent=end;return}
+ const t0=performance.now(),dur=1400;
+ const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(end*e);if(k<1)requestAnimationFrame(tick)};
+ el.textContent='0';requestAnimationFrame(tick);
+};
+
+// reveal below-the-fold blocks
+const blocks=document.querySelectorAll('.h2,.sub,.stats,.about .txt,.dirs,.big,.news,.albums,.reps,.ways,.contact,.rail');
+const io=new IntersectionObserver(es=>{
+ for(const e of es){if(!e.isIntersecting)continue;
+  const el=e.target;el.classList.add('shown');el.classList.remove('pre');
+  el.querySelectorAll?.('[data-count]').forEach(countUp);
+  if(el.matches('[data-count]'))countUp(el);
+  if(el.id==='bars')el.classList.remove('wait');
+  io.unobserve(el);
+ }
+},{threshold:.18});
+for(const el of blocks){if(!reduce&&el.getBoundingClientRect().top>innerHeight)el.classList.add('pre');io.observe(el)}
+io.observe(document.getElementById('bars'));
+document.querySelectorAll('.big [data-count]').forEach(el=>io.observe(el));
+
+// scroll effects: hero parallax, mission words, active menu link
+const heroIn=document.getElementById('heroIn'),hero=document.getElementById('hero');
+const links=[...document.querySelectorAll('.menu a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+let ticking=false;
+const onScroll=()=>{
+ ticking=false;
+ const y=scrollY,h=hero.offsetHeight;
+ if(!reduce&&y<h){const k=y/h;heroIn.style.transform=`translateY(${k*80}px) scale(${1-k*.08})`;heroIn.style.opacity=String(1-k*1.1)}
+ const r=mp.getBoundingClientRect();
+ const prog=reduce?1:Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
+ const n=Math.round(prog*words.length);
+ words.forEach((w,i)=>w.classList.toggle('lit',i<n));
+ const zf=document.getElementById('zoomFrame');
+ if(zf&&!reduce){const zr=zf.parentNode.getBoundingClientRect();const k=Math.min(1,Math.max(0,(innerHeight-zr.top)/(innerHeight*.9)));const w=Math.min(innerWidth,1120);zf.style.width=`${(innerWidth-44)+(innerWidth-(innerWidth-44))*k}px`;zf.style.maxWidth=`${w+(innerWidth-w)*k}px`;zf.style.borderRadius=`${28*(1-k)}px`}
+ let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});
+ links.forEach((a,i)=>{a.classList.toggle('on',i===cur);if(i===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+};
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);
+onScroll();
+}
