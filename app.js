@@ -159,19 +159,22 @@ rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();
 }
 
 // copy email
+// when the clipboard is blocked the text gets selected; phones have no Ctrl+C
+const SEL_HINT=()=>matchMedia('(pointer:coarse)').matches?'Виділено, утримуйте, щоб скопіювати':'Виділено, натисніть Ctrl+C';
 const copyBtn=$('copy');
 if(copyBtn)copyBtn.addEventListener('click',()=>{
  const t=$('mail').textContent;
  const ok=()=>{copyBtn.textContent='Скопійовано';setTimeout(()=>copyBtn.textContent='Скопіювати адресу',1800)};
- const sel=()=>{const r=document.createRange();r.selectNodeContents($('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent='Виділено, натисніть Ctrl+C'};
+ const sel=()=>{const r=document.createRange();r.selectNodeContents($('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent=SEL_HINT()};
  try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}
 });
 
 const ibanBtn=$('copyIban');
+// IBAN is shown in groups of 4 for reading and copied without spaces
 if(ibanBtn)ibanBtn.addEventListener('click',()=>{
- const el=$('iban'),t=el.textContent.trim();
+ const el=$('iban'),t=el.textContent.replace(/\s/g,'');
  const ok=()=>{ibanBtn.textContent='IBAN скопійовано';setTimeout(()=>ibanBtn.textContent='Скопіювати IBAN',1800)};
- const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);ibanBtn.textContent='Виділено, натисніть Ctrl+C'};
+ const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);ibanBtn.textContent=SEL_HINT()};
  try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}
 });
 
