@@ -98,6 +98,8 @@
         sitekey: TURNSTILE_SITEKEY, appearance: 'interaction-only', size: 'flexible',
         callback: t => { const w = tsWait.shift(); if (w) w(t); else tsToken = t; },
         'expired-callback': () => { tsToken = ''; },
+        // Check failed: answer the waiting question at once instead of after 15 s.
+        'error-callback': () => { tsToken = ''; tsWait.splice(0).forEach(w => w('')); },
       });
     };
     document.head.append(s);

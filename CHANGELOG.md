@@ -15,7 +15,8 @@
 
 ### 2026-12-13: KF-037, захист помічника
 
-- Створено невидимий віджет Cloudflare Turnstile «kf-assistant chat» для ronyabonya.github.io; site key вписано в `assistant/chat.js` (v=7).
+- Створено невидимий віджет Cloudflare Turnstile «kf-assistant chat» для ronyabonya.github.io; site key вписано в `assistant/chat.js` (v=8).
+- Якщо перевірка Turnstile не вдалася, чат одразу надсилає запитання, а не чекає 15 секунд.
 - Воркер: max_tokens знижено з 800 до 600.
 - Політика конфіденційності: абзац про перевірку Turnstile з посиланням на Turnstile Privacy Addendum (вимога Cloudflare для невидимого режиму).
 - Перевірено ліміт запитів: з 25 запитів поспіль 21 пройшов, з 22-го — 429 (спільний RATE_LIMITER працює).
