@@ -110,7 +110,7 @@ def doc(path, title, desc, image, body):
 <style>{CSS}</style>
 </head>
 <body>
-<header><div class="w"><a class="brand" href="../">Фонд Карпінських</a><a href="../#news">Усі новини</a></div></header>
+<header><div class="w"><a class="brand" href="../">Фонд Карпінських</a><a href="../news.html">Усі новини</a></div></header>
 <main><div class="w">
 {body}
 </div></main>
@@ -129,7 +129,7 @@ for i, n in enumerate(NEWS):
     hero = f'<img class="hero" src="../img/{esc(n["i"][0])}" alt="">' if n['i'] else ''
     more = f'<h2>Фото</h2>{photos([(p, p) for p in n["i"][1:]])}' if len(n['i']) > 1 else ''
     body = (f'<span class="tag">{esc(n["g"])}</span><h1>{esc(n["t"])}</h1>{hero}<p>{esc(n["s"])}</p>{more}'
-            f'<a class="back" href="../#news-{i}">Відкрити на головній сторінці</a>')
+            f'<a class="back" href="../news.html#news-{i}">Усі новини фонду</a>')
     pages[f'news/{n["u"]}.html'] = doc(f'news/{n["u"]}.html', n['t'], lede(n['s']), n['i'][0] if n['i'] else '', body)
 
 for i, (p, slug) in enumerate(zip(projects, pslugs)):
@@ -142,7 +142,7 @@ for i, (p, slug) in enumerate(zip(projects, pslugs)):
         f'<li><a href="../news/{NEWS[k]["u"]}.html">{esc(NEWS[k]["t"])}</a></li>' for k in news) + '</ul>') if news else ''
     gallery = f'<h2>Фото · {len(a["p"])}</h2>{photos(a["p"][:24])}' if a else ''
     body = (f'<span class="tag">{esc(p["tag"])}</span><h1>{esc(p["t"])}</h1>{hero}{text}{links}{gallery}'
-            f'<a class="back" href="../#project-{i}">Відкрити на головній сторінці</a>')
+            f'<a class="back" href="../projects.html#project-{i}">Усі проєкти фонду</a>')
     pages[f'projects/{slug}.html'] = doc(f'projects/{slug}.html', p['t'], lede(' '.join(p['body'])), cover, body)
 
 # write pages, remove pages of deleted items
@@ -159,7 +159,8 @@ data['pu'] = pslugs
 data_path.write_text('window.KF=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n',
                      encoding='utf8', newline='\n')
 
-urls = [SITE, SITE + 'privacy.html'] + [SITE + rel for rel in pages]
+MAIN_PAGES = ['about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'privacy.html']
+urls = [SITE] + [SITE + f for f in MAIN_PAGES] + [SITE + rel for rel in pages]
 (root / 'sitemap.xml').write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{esc(u)}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf8', newline='\n')

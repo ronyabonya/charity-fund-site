@@ -1,6 +1,7 @@
-// Main script of the site (kept in its own file so the Content-Security-Policy
-// can forbid inline scripts). Data comes from data.js.
-{
+// Main script of every page (kept in its own file so the Content-Security-Policy
+// can forbid inline scripts). Data comes from data.js. Each part runs only on
+// the pages that have its elements.
+(()=>{
 const KF=window.KF||{base:'',albums:[],news:[]};
 const B=KF.base, AL=KF.albums, NW=KF.news;
 // album dates are stored as 2023-02-27, 2019-06 or 2021
@@ -29,50 +30,60 @@ const projects=[
   body:['Інтелектуальні ігри Best Brain, фотоконкурси про рідне місто, власний фільм «DREAMBORD», тренінги з тайм-менеджменту та знайомство з бізнесом зблизька.','Ми хочемо, щоб підлітки пробували різне і знаходили те, що їм справді до душі.']}
 ];
 const pCover=p=>p.al!=null&&AL[p.al]?AL[p.al].p[0][0]:(p.nw!=null&&NW[p.nw]&&NW[p.nw].i[0]||'');
-document.getElementById('rail').innerHTML=projects.map((p,i)=>{const cv=pCover(p);return `<button type="button" class="tile ${p.c}${cv?' pic':''}" data-proj="${i}">${cv?`<span class="bgi">${img(cv,'')}</span>`:''}<small>${esc(p.tag)}</small><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go">Детальніше ›</span></button>`}).join('');
+const $=id=>document.getElementById(id);
+// old one-page addresses (/#news, /#contacts…) lead to the new pages
+const PAGE={about:'about.html',projects:'projects.html',news:'news.html',gallery:'gallery.html',reports:'reports.html',join:'join.html',donate:'join.html#donate',contacts:'contacts.html'};
+{const h=location.hash.slice(1);if(PAGE[h]&&!$(h)){location.replace(PAGE[h]);return}}
+
+if($('rail'))$('rail').innerHTML=projects.map((p,i)=>{const cv=pCover(p);return `<button type="button" class="tile ${p.c}${cv?' pic':''}" data-proj="${i}">${cv?`<span class="bgi">${img(cv,'')}</span>`:''}<small>${esc(p.tag)}</small><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go">Детальніше ›</span></button>`}).join('');
 
 // zoom photo
-const zImg=document.getElementById('zoomImg');
-const zp=NW[0]&&NW[0].i.find(p=>/-1024x|-768x/.test(p));
-if(zp)zImg.src=src(zp);else document.querySelector('.zoom').hidden=true;
+const zImg=$('zoomImg');
+if(zImg){const zp=NW[0]&&NW[0].i.find(p=>/-1024x|-768x/.test(p));
+if(zp)zImg.src=src(zp);else document.querySelector('.zoom').hidden=true}
 
 // news list with filter + show more
-const tags=['Усі',...new Set(NW.map(n=>n.g))];
-let tag='Усі',shown=6;
-const chips=document.getElementById('chips');
-chips.innerHTML=tags.map(t=>`<button type="button" aria-pressed="${t==='Усі'}">${esc(t)}</button>`).join('');
-// first sentence for the card; skips abbreviations like «о.», «м.», «вул.» and keeps it short
+const chips=$('chips');// first sentence for the card; skips abbreviations like «о.», «м.», «вул.» and keeps it short
 const ABBR=/(?:^|[\s(«])(?:[А-ЯІЇЄҐA-Zа-яіїєґ]|вул|ім|св|ст|пр|просп|обл|р|рр|с|см|тис|грн|див|т\.\s?д|т\.\s?п)\.$/;
 const lede=s=>{
  const re=/[.!?…](?=\s|$)/g;let m;
  while((m=re.exec(s))){const cut=s.slice(0,m.index+1);if(m[0]!=='.'||!ABBR.test(cut))return cut.length>170?short(s):cut}
  return short(s)};
 const short=s=>{if(s.length<=150)return s;const c=s.slice(0,150);return c.slice(0,c.lastIndexOf(' ')).replace(/[,;:—–-]+$/,'')+'…'};
-const renderNews=()=>{
- const list=NW.map((n,i)=>[n,i]).filter(([n])=>tag==='Усі'||n.g===tag);
- document.getElementById('newsList').innerHTML=list.slice(0,shown).map(([n,i],k)=>{
-  const lead=k===0&&tag==='Усі';
+const card=(n,i,lead)=>{
   const pic=n.i[0]?`<span class="img">${img(n.i[0],'')}</span>`:'';
   return lead?`<button type="button" class="post lead" data-news="${i}">${pic}<span class="tx"><span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></span></button>`
-   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></button>`}).join('');
- const mb=document.getElementById('newsMore');mb.hidden=list.length<=shown;mb.textContent=`Показати ще новини (${list.length-shown})`;
+   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></button>`};
+if(chips){
+const tags=['Усі',...new Set(NW.map(n=>n.g))];
+let tag='Усі',shown=6;
+chips.innerHTML=tags.map(t=>`<button type="button" aria-pressed="${t==='Усі'}">${esc(t)}</button>`).join('');
+const renderNews=()=>{
+ const list=NW.map((n,i)=>[n,i]).filter(([n])=>tag==='Усі'||n.g===tag);
+ $('newsList').innerHTML=list.slice(0,shown).map(([n,i],k)=>card(n,i,k===0&&tag==='Усі')).join('');
+ const mb=$('newsMore');mb.hidden=list.length<=shown;mb.textContent=`Показати ще новини (${list.length-shown})`;
 };
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tag=b.textContent;shown=6;for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b));renderNews()});
-document.getElementById('newsMore').addEventListener('click',()=>{shown+=9;renderNews()});
+$('newsMore').addEventListener('click',()=>{shown+=9;renderNews()});
 renderNews();
+}
+// home page: three latest news
+if($('latestList'))$('latestList').innerHTML=NW.slice(0,3).map((n,i)=>card(n,i,false)).join('');
 
 // albums
+if($('albums')){
 let albShown=8;
 const renderAlb=()=>{
- document.getElementById('albums').innerHTML=AL.slice(0,albShown).map((a,i)=>`<button type="button" class="alb" data-album="${i}">${img(a.p[0][0],'')}<b>${esc(a.t)}</b><span>${esc(fmtDate(a.d))} · ${a.p.length} фото</span></button>`).join('');
- const mb=document.getElementById('albMore');mb.hidden=AL.length<=albShown;
+ $('albums').innerHTML=AL.slice(0,albShown).map((a,i)=>`<button type="button" class="alb" data-album="${i}">${img(a.p[0][0],'')}<b>${esc(a.t)}</b><span>${esc(fmtDate(a.d))} · ${a.p.length} фото</span></button>`).join('');
+ const mb=$('albMore');mb.hidden=AL.length<=albShown;
 };
-document.getElementById('albMore').addEventListener('click',()=>{albShown=AL.length;renderAlb()});
+$('albMore').addEventListener('click',()=>{albShown=AL.length;renderAlb()});
 renderAlb();
-document.getElementById('galStat').textContent=`${AL.length} альбомів і ${AL.reduce((s,a)=>s+a.p.length,0).toLocaleString('uk-UA')} фото`;
+$('galStat').textContent=`${AL.length} альбомів і ${AL.reduce((s,a)=>s+a.p.length,0).toLocaleString('uk-UA')} фото`;
+}
 
 // sheet (in-site detail view)
-const sheet=document.getElementById('sheet'),body=document.getElementById('sheetBody');
+const sheet=$('sheet'),body=$('sheetBody');
 const thumbs=(list,title)=>`<div class="thumbs">${list.map((p,k)=>`<button type="button" data-lb="${k}" aria-label="Відкрити фото ${k+1}">${img(p[0],'')}</button>`).join('')}</div>`;
 let lbSet=[],lbTitle='';
 const openSheet=(html,set,title)=>{
@@ -113,26 +124,26 @@ sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
 sheet.addEventListener('close',()=>{if(/^#(news|album|project)-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)});
 
 // lightbox
-const lb=document.getElementById('lb'),strip=document.getElementById('lbStrip'),cnt=document.getElementById('lbCount');
+const lb=$('lb'),strip=$('lbStrip'),cnt=$('lbCount');
 let lbCur=0;
 const openLb=k=>{
  strip.innerHTML=lbSet.map((p,j)=>`<figure><img src="${esc(src(p[1]))}" alt="${esc(lbTitle)}, фото ${j+1}" loading="lazy" decoding="async"></figure>`).join('');
- document.getElementById('lbTitle').textContent=lbTitle;
+ $('lbTitle').textContent=lbTitle;
  lb.showModal();
  requestAnimationFrame(()=>{strip.scrollTo({left:k*strip.clientWidth,behavior:'instant'});lbCur=k;cnt.textContent=`${k+1} / ${lbSet.length}`;strip.focus()});
 };
 const lbGo=d=>{const k=Math.max(0,Math.min(lbSet.length-1,lbCur+d));strip.scrollTo({left:k*strip.clientWidth,behavior:'smooth'})};
 strip.addEventListener('scroll',()=>{const k=Math.round(strip.scrollLeft/strip.clientWidth);if(k!==lbCur){lbCur=k;cnt.textContent=`${k+1} / ${lbSet.length}`}},{passive:true});
-document.getElementById('lbPrev').addEventListener('click',()=>lbGo(-1));
-document.getElementById('lbNext').addEventListener('click',()=>lbGo(1));
+$('lbPrev').addEventListener('click',()=>lbGo(-1));
+$('lbNext').addEventListener('click',()=>lbGo(1));
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();lbGo(1)}if(e.key==='ArrowLeft'){e.preventDefault();lbGo(-1)}});
 lb.addEventListener('close',()=>{strip.innerHTML=''});
 
 route();
-document.getElementById('yr').textContent=new Date().getFullYear();
+if($('yr'))$('yr').textContent=new Date().getFullYear();
 
 // mobile menu
-const menu=document.getElementById('menu'),burger=document.getElementById('burger');
+const menu=$('menu'),burger=$('burger');
 burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',String(o))});
 const closeMenu=()=>{menu.classList.remove('open');burger.setAttribute('aria-expanded','false')};
 menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
@@ -140,23 +151,25 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.cont
 document.addEventListener('click',e=>{if(menu.classList.contains('open')&&!e.target.closest('#menu,#burger'))closeMenu()});
 
 // carousel
-const rail=document.getElementById('rail');
+const rail=$('rail');
+if(rail){
 const step=d=>{const t=rail.querySelector('.tile');rail.scrollBy({left:d*((t?t.offsetWidth:320)+20),behavior:'smooth'})};
 for(const b of document.querySelectorAll('.arrows button'))b.addEventListener('click',()=>step(+b.dataset.dir));
 rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+}
 
 // copy email
-const copyBtn=document.getElementById('copy');
-copyBtn.addEventListener('click',()=>{
- const t=document.getElementById('mail').textContent;
+const copyBtn=$('copy');
+if(copyBtn)copyBtn.addEventListener('click',()=>{
+ const t=$('mail').textContent;
  const ok=()=>{copyBtn.textContent='Скопійовано';setTimeout(()=>copyBtn.textContent='Скопіювати адресу',1800)};
- const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent='Виділено, натисніть Ctrl+C'};
+ const sel=()=>{const r=document.createRange();r.selectNodeContents($('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyBtn.textContent='Виділено, натисніть Ctrl+C'};
  try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}
 });
 
-const ibanBtn=document.getElementById('copyIban');
-ibanBtn.addEventListener('click',()=>{
- const el=document.getElementById('iban'),t=el.textContent.trim();
+const ibanBtn=$('copyIban');
+if(ibanBtn)ibanBtn.addEventListener('click',()=>{
+ const el=$('iban'),t=el.textContent.trim();
  const ok=()=>{ibanBtn.textContent='IBAN скопійовано';setTimeout(()=>ibanBtn.textContent='Скопіювати IBAN',1800)};
  const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);ibanBtn.textContent='Виділено, натисніть Ctrl+C'};
  try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}
@@ -167,7 +180,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // split mission text into words
 const mp=document.querySelector('[data-words]');
 const words=[];
-for(const node of [...mp.childNodes]){
+if(mp)for(const node of [...mp.childNodes]){
  const red=node.nodeType===1;
  const frag=document.createDocumentFragment();
  node.textContent.split(/(\s+)/).forEach(w=>{
@@ -200,28 +213,26 @@ const io=new IntersectionObserver(es=>{
  }
 },{threshold:.18});
 for(const el of blocks){if(!reduce&&el.getBoundingClientRect().top>innerHeight)el.classList.add('pre');io.observe(el)}
-io.observe(document.getElementById('bars'));
+if($('bars'))io.observe($('bars'));
 document.querySelectorAll('.big [data-count]').forEach(el=>io.observe(el));
 
-// scroll effects: hero parallax, mission words, active menu link
-const heroIn=document.getElementById('heroIn'),hero=document.getElementById('hero');
-const links=[...document.querySelectorAll('.menu a')];
-const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+// scroll effects on the home page: hero parallax, mission words, zoom photo
+const heroIn=$('heroIn'),hero=$('hero');
+if(hero){
 let ticking=false;
 const onScroll=()=>{
  ticking=false;
  const y=scrollY,h=hero.offsetHeight;
  if(!reduce&&y<h){const k=y/h;heroIn.style.transform=`translateY(${k*80}px) scale(${1-k*.08})`;heroIn.style.opacity=String(1-k*1.1)}
- const r=mp.getBoundingClientRect();
+ if(mp){const r=mp.getBoundingClientRect();
  const prog=reduce?1:Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
  const n=Math.round(prog*words.length);
- words.forEach((w,i)=>w.classList.toggle('lit',i<n));
- const zf=document.getElementById('zoomFrame');
+ words.forEach((w,i)=>w.classList.toggle('lit',i<n))}
+ const zf=$('zoomFrame');
  if(zf&&!reduce){const zr=zf.parentNode.getBoundingClientRect();const k=Math.min(1,Math.max(0,(innerHeight-zr.top)/(innerHeight*.9)));const w=Math.min(innerWidth,1120);zf.style.width=`${(innerWidth-44)+(innerWidth-(innerWidth-44))*k}px`;zf.style.maxWidth=`${w+(innerWidth-w)*k}px`;zf.style.borderRadius=`${28*(1-k)}px`}
- let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});
- links.forEach((a,i)=>{a.classList.toggle('on',i===cur);if(i===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
 };
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
 addEventListener('resize',onScroll);
 onScroll();
 }
+})();

@@ -6,7 +6,9 @@ Exits with an error if anything is wrong (used by .github/workflows/check.yml).
 import re, json, os, sys, html, glob
 from html.parser import HTMLParser
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-page = open('index.html', encoding='utf8').read()
+PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'privacy.html']
+TEXT = {f: open(f, encoding='utf8').read() for f in PAGES}
+page = '\n'.join(TEXT.values())
 appjs = open('app.js', encoding='utf8').read()
 raw = open('data.js', encoding='utf8').read().strip()
 KF = json.loads(re.sub(r';\s*$', '', raw.replace('window.KF=', '', 1)))
@@ -37,27 +39,40 @@ class P(HTMLParser):
             s.stack.pop()
         else:
             issues.append(f'stray </{t}> at line {s.getpos()[0]}')
-p = P()
-# strip inline scripts so template strings don't confuse the parser
-p.feed(re.sub(r'(?s)(<script[^>]*>).*?(</script>)', r'\1\2', page)); p.close()
-for t, pos in p.stack: issues.append(f'unclosed <{t}> at line {pos[0]}')
-for k, v in p.ids.items():
-    if v > 1: issues.append(f'duplicate id "{k}" x{v}')
-for a in p.imgs:
-    if 'alt' not in a: issues.append(f'img without alt: {a.get("src")}')
-for t, h in p.hrefs:
-    if h.startswith('#') and len(h) > 1 and h[1:] not in p.ids: issues.append(f'anchor {h} has no target id')
-    if 'karpinskyy.foundation' in h and not re.match(r'https://www\.(instagram|facebook)\.com/karpinskyy\.foundation/$', h):
-        issues.append(f'link to old site / bad social link: {h}')
-for s in p.srcs:
-    f = s.split('?')[0]
-    if not s.startswith(('http', 'data:')) and not os.path.exists(f): issues.append(f'missing file referenced by src: {s}')
-for t, h in p.hrefs:
-    if t == 'link':
-        f = h.split('?')[0]
-        if not h.startswith('http') and not os.path.exists(f): issues.append(f'missing stylesheet: {h}')
-for b in p.buttons:
-    if 'type' not in b: issues.append(f'button without type attribute: {b}')
+IDS = {}
+parsed = {}
+for f in PAGES:
+    p = P()
+    # strip inline scripts so template strings don't confuse the parser
+    p.feed(re.sub(r'(?s)(<script[^>]*>).*?(</script>)', r'\1\2', TEXT[f])); p.close()
+    parsed[f] = p; IDS[f] = p.ids
+    for t, pos in p.stack: issues.append(f'{f}: unclosed <{t}> at line {pos[0]}')
+    for k, v in p.ids.items():
+        if v > 1: issues.append(f'{f}: duplicate id "{k}" x{v}')
+    for a in p.imgs:
+        if 'alt' not in a: issues.append(f'{f}: img without alt: {a.get("src")}')
+    for s_ in p.srcs:
+        if not s_.startswith(('http', 'data:')) and not os.path.exists(s_.split('?')[0]): issues.append(f'{f}: missing file referenced by src: {s_}')
+    for b in p.buttons:
+        if 'type' not in b: issues.append(f'{f}: button without type attribute: {b}')
+    # every page shares the same menu
+    menu = re.search(r'(?s)<ul class="menu" id="menu">.*?</ul>', TEXT[f])
+    if f != 'privacy.html':
+        if not menu: issues.append(f'{f}: no menu')
+        elif re.sub(r' class="on" aria-current="page"', '', menu.group(0)) != re.sub(r' class="on" aria-current="page"', '', re.search(r'(?s)<ul class="menu" id="menu">.*?</ul>', TEXT['index.html']).group(0)):
+            issues.append(f'{f}: menu differs from index.html')
+for f, p in parsed.items():
+    for t, h in p.hrefs:
+        if h.startswith(('http', 'mailto:', 'tel:')):
+            if 'karpinskyy.foundation' in h and not re.match(r'https://www\.(instagram|facebook)\.com/karpinskyy\.foundation/$', h):
+                issues.append(f'{f}: link to old site / bad social link: {h}')
+            continue
+        target, _, frag = h.split('?')[0].partition('#')
+        target = target or f
+        if target in ('./', '.'): target = 'index.html'
+        if not os.path.exists(target): issues.append(f'{f}: link to missing file {h}')
+        elif frag and target in IDS and frag not in IDS[target]: issues.append(f'{f}: anchor {h} has no target id')
+p = parsed['index.html']
 
 # data integrity
 base = KF['base']
@@ -87,7 +102,7 @@ for m in re.finditer(r'news:\[([\d,\s]*)\]', js):
 # chips vs news tags
 tags = sorted(set(n['g'] for n in KF['news']))
 print('albums', NA, 'news', NN, 'tags', tags)
-print('ids', len(p.ids), 'imgs', len(p.imgs), 'hrefs', len(p.hrefs))
+print('pages', len(PAGES), 'links', sum(len(x.hrefs) for x in parsed.values()))
 # files tracked vs img dir: unreferenced images
 ref = set()
 for a in KF['albums']:
