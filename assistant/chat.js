@@ -4,7 +4,7 @@
   const AI_URL = 'https://kf-assistant.drugaposhta64.workers.dev';
   // Optional Cloudflare Turnstile site key (bot check). Leave '' to switch it off.
   // When set, also add the secret TURNSTILE_SECRET to the Worker (see assistant/README.md).
-  const TURNSTILE_SITEKEY = '';
+  const TURNSTILE_SITEKEY = '0x4AAAAAAGs0qsBdRj1jqmTY';
 
   const EMAIL = 'karpinskyy.fund@gmail.com';
   const SUGGEST = ['Що таке «Моя перша стипендія»?', 'Як стати волонтером?', 'Які останні новини?', 'Як зв\'язатися з фондом?'];

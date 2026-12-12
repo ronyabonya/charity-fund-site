@@ -27,7 +27,7 @@ const MAX_ANSWER_CHARS = 1500; // per earlier assistant answer sent back by the 
 const MODEL = 'claude-sonnet-5-5';   // fast and ~2.5x cheaper than Opus; plenty for questions about the fund
 const MAX_TURNS = 12;          // messages of history sent to the model
 const MAX_CHARS = 1000;        // per visitor message
-const MAX_TOKENS = 800;        // answers are 1-4 sentences
+const MAX_TOKENS = 600;        // answers are 1-4 sentences
 const RATE_LIMIT = 20;         // requests per IP per window (fallback when there is no RATE_LIMITER binding)
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 
