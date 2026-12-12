@@ -2,7 +2,7 @@
 (() => {
   const bar = document.createElement('div');
   bar.id = 'tsbar';
-  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff3c4;font:bold 18px system-ui;padding:10px;text-align:center';
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff3c4;color:#000;font:bold 18px system-ui;padding:10px;text-align:center';
   bar.textContent = 'Тест: натисніть «Запитати» внизу праворуч і поставте запитання';
   document.addEventListener('DOMContentLoaded', () => document.body.append(bar));
   let t0 = 0;
