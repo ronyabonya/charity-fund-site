@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Перейти до змісту</a>
@@ -56,6 +56,24 @@
    <div class="way"><h3>Волонтерство</h3><p>Допомагайте з фестивалями, «Часом казок» та іншими подіями фонду.</p></div>
   </div>
   <div class="mail"><code id="mail">karpinskyy.fund@gmail.com</code><button class="copy" id="copy" type="button">Скопіювати адресу</button></div>
+  <form class="jform" id="jform" novalidate>
+   <h3>Написати фонду</h3>
+   <p class="note">Відповімо на вказану пошту. Не пишіть тут паролів, номерів документів чи даних дітей.</p>
+   <div class="row">
+    <label>Ім'я<input name="name" autocomplete="name" required maxlength="100"></label>
+    <label>Пошта<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+   </div>
+   <label>Тема<select name="topic" required>
+    <option value="">Оберіть тему</option>
+    <option>Ідея для міста</option><option>Стипендія</option><option>Волонтерство</option><option>Подія</option><option>Інше</option>
+   </select></label>
+   <label>Повідомлення<textarea name="message" rows="5" required minlength="10" maxlength="2000"></textarea></label>
+   <div class="trap" aria-hidden="true"><label>Сайт<input name="website" tabindex="-1" autocomplete="off"></label></div>
+   <div class="jts" id="jts"></div>
+   <p class="note">Надсилаючи, ви погоджуєтеся з <a href="privacy.html#form">обробкою даних</a>. Повідомлення передається через сервіс FormSubmit на пошту фонду.</p>
+   <button class="pill" type="submit">Надіслати</button>
+   <p class="status" id="jstatus" role="status" aria-live="polite"></p>
+  </form>
   <div class="donate" id="donate">
    <div>
     <h3>Підтримати фонд</h3>
@@ -93,7 +111,7 @@
 </dialog>
 
 <script defer src="data.js?v=6"></script>
-<script defer src="app.js?v=5"></script>
+<script defer src="app.js?v=6"></script>
 <script defer src="assistant/chat.js?v=8"></script>
 </body>
 </html>

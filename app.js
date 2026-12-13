@@ -238,4 +238,35 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(o
 addEventListener('resize',onScroll);
 onScroll();
 }
+/* Join page form (KF-006): browser checks only help people; the worker checks everything again. */
+const jf=$('jform');
+if(jf){
+ const URL_FORM='https://kf-assistant.drugaposhta64.workers.dev/form',SITEKEY='0x4AAAAAAGs0qsBdRj1jqmTY';
+ const st=$('jstatus'),btn=jf.querySelector('button[type=submit]');
+ const say=(t,k)=>{st.textContent=t;st.className='status'+(k?' '+k:'')};
+ let tsId=null,tsTok='',tsWait=null;
+ const loadTs=()=>{if(tsId!==null||document.getElementById('tsapi'))return;const sc=document.createElement('script');sc.id='tsapi';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;
+  sc.onload=()=>{tsId=turnstile.render($('jts'),{sitekey:SITEKEY,appearance:'interaction-only',size:'flexible',
+   callback:t=>{if(tsWait){tsWait(t);tsWait=null}else tsTok=t},'expired-callback':()=>{tsTok=''},'error-callback':()=>{tsTok='';if(tsWait){tsWait('');tsWait=null}}})};
+  document.head.append(sc)};
+ const token=()=>tsTok?Promise.resolve(tsTok):new Promise(res=>{tsWait=res;setTimeout(()=>{if(tsWait===res){tsWait=null;res('')}},15000)});
+ jf.addEventListener('focusin',loadTs,{once:true});
+ const msgs={name:"Вкажіть ім'я.",email:'Перевірте адресу пошти.',topic:'Оберіть тему.',message:'Напишіть повідомлення, хоча б одне речення.'};
+ jf.addEventListener('submit',async e=>{
+  e.preventDefault();
+  let bad=null;
+  for(const k of Object.keys(msgs)){const el=jf.elements[k];el.value=el.value.trim();const v=el.checkValidity();el.setAttribute('aria-invalid',v?'false':'true');if(!v&&!bad)bad=k}
+  if(bad){say(msgs[bad],'err');jf.elements[bad].focus();return}
+  loadTs();btn.disabled=true;say('Надсилаю…');
+  try{
+   const tok=await token();
+   const r=await fetch(URL_FORM,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:jf.elements.name.value,email:jf.elements.email.value,topic:jf.elements.topic.value,message:jf.elements.message.value,website:jf.elements.website.value,token:tok})});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(d.error||'Не вдалося надіслати. Напишіть, будь ласка, на karpinskyy.fund@gmail.com.');
+   jf.reset();say('Дякуємо! Повідомлення надіслано, ми відповімо на вашу пошту.','ok');
+  }catch(err){say(err.message,'err')}
+  finally{btn.disabled=false;tsTok='';if(tsId!==null)try{turnstile.reset(tsId)}catch(_){}}
+ });
+}
+
 })();

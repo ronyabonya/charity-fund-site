@@ -119,6 +119,101 @@ function cleanMessages(input) {
   return merged;
 }
 
+// ---- Form on the Join page (KF-006) ----
+// Checks, in order: Origin (above), size, 3 sends per IP per 10 minutes, trap field,
+// every field on the server, Turnstile. Only then the message goes to FormSubmit,
+// which emails it to the fund. Nothing is stored here.
+const FORM_TO = 'karpinskyy.fund@gmail.com';
+const FORM_MAX_BODY = 8000;
+const FORM_LIMIT = 3;                    // sends per IP
+const FORM_WINDOW_S = 10 * 60;           // per 10 minutes
+const FORM_TOPICS = ['Ідея для міста', 'Стипендія', 'Волонтерство', 'Подія', 'Інше'];
+const formHits = new Map();              // fallback when the FORM_KV binding is missing
+
+async function formLimited(env, ip) {
+  const now = Date.now();
+  const key = 'form:' + ip;
+  let list;
+  if (env.FORM_KV) {
+    try {
+      list = JSON.parse((await env.FORM_KV.get(key)) || '[]').filter(t => now - t < FORM_WINDOW_S * 1000);
+      list.push(now);
+      await env.FORM_KV.put(key, JSON.stringify(list), { expirationTtl: FORM_WINDOW_S + 60 });
+      return list.length > FORM_LIMIT;
+    } catch (e) { console.log('form KV failed', String(e)); }
+  }
+  list = (formHits.get(key) || []).filter(t => now - t < FORM_WINDOW_S * 1000);
+  list.push(now);
+  formHits.set(key, list);
+  if (formHits.size > 5000) formHits.clear();
+  return list.length > FORM_LIMIT;
+}
+
+const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max + 1);
+
+function checkForm(b) {
+  const f = {
+    name: clean(b.name, 100),
+    email: clean(b.email, 200),
+    topic: clean(b.topic, 40),
+    message: clean(b.message, 2000),
+  };
+  if (!f.name) return { error: "Вкажіть ім'я." };
+  if (f.name.length > 100) return { error: "Ім'я задовге: до 100 символів." };
+  if (f.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return { error: 'Перевірте адресу пошти.' };
+  if (!FORM_TOPICS.includes(f.topic)) return { error: 'Оберіть тему.' };
+  if (f.message.length < 10) return { error: 'Напишіть повідомлення, хоча б одне речення.' };
+  if (f.message.length > 2000) return { error: 'Повідомлення задовге: до 2000 символів.' };
+  return { form: f };
+}
+
+function ok(origin) {
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin) },
+  });
+}
+
+async function handleForm(request, env, origin, ip) {
+  if (await formLimited(env, ip)) return fail(429, 'Забагато повідомлень. Спробуйте за 10 хвилин або напишіть на ' + FORM_TO + '.', origin);
+  const raw = await request.text();
+  if (raw.length > FORM_MAX_BODY) return fail(413, 'Задовге повідомлення.', origin);
+  let b;
+  try { b = JSON.parse(raw); } catch (_) { return fail(400, 'Bad JSON', origin); }
+  if (!b || typeof b !== 'object') return fail(400, 'Bad JSON', origin);
+  // Trap field: people never see it, bots fill it. Pretend it worked and drop the message.
+  if (clean(b.website, 200)) { console.log('form trap filled'); return ok(origin); }
+  const { form, error } = checkForm(b);
+  if (error) return fail(400, error, origin);
+  if (env.TURNSTILE_SECRET && !(await humanCheck(env.TURNSTILE_SECRET, b.token, ip))) {
+    return fail(403, 'Не вдалося перевірити, що ви не робот. Оновіть сторінку й спробуйте ще раз.', origin);
+  }
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/' + FORM_TO, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: SITE.replace(/\/[^/]*\/$/, ''), Referer: SITE + 'join.html' },
+      body: JSON.stringify({
+        _subject: 'Сайт фонду: ' + form.topic,
+        _template: 'table',
+        _captcha: 'false',
+        _replyto: form.email,
+        "Ім'я": form.name,
+        'Пошта': form.email,
+        'Тема': form.topic,
+        'Повідомлення': form.message,
+      }),
+    });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok || String(res.success) !== 'true') {
+      console.log('formsubmit failed', r.status, JSON.stringify(res).slice(0, 300));
+      return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FORM_TO + '.', origin);
+    }
+  } catch (e) {
+    console.log('formsubmit error', String(e));
+    return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FORM_TO + '.', origin);
+  }
+  return ok(origin);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -127,6 +222,9 @@ export default {
     const allowed = env.DEV ? ALLOWED_ORIGINS.concat(DEV_ORIGINS) : ALLOWED_ORIGINS;
     if (!allowed.includes(origin)) return fail(403, 'Origin not allowed', origin);
     if (+(request.headers.get('content-length') || 0) > MAX_BODY) return fail(413, 'Задовге повідомлення.', origin);
+    if (new URL(request.url).pathname === '/form') {
+      return handleForm(request, env, origin, request.headers.get('CF-Connecting-IP') || 'unknown');
+    }
     if (!env.ANTHROPIC_API_KEY) {
       console.log('ANTHROPIC_API_KEY secret is not set');
       return fail(503, 'Помічник зараз недоступний.', origin);
