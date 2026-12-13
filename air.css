@@ -1,0 +1,87 @@
+/* Trial "B" look (redesign2.html only, 2026-12-13), in the spirit of modern
+   booking services: clean white, big rounded photos, a pill "finder",
+   an icon row of sections, listing-style cards, light shadows.
+   Only the approach is borrowed; fonts, colours and texts are the fund's own. */
+html.air{
+ --bg:light-dark(#ffffff,#121212);--alt:light-dark(#f7f7f7,#1b1b1b);--card:light-dark(#ffffff,#1f1f1f);
+ --ink:light-dark(#222222,#f2f2f2);--mute:light-dark(#6a6a6a,#a8a8a8);--line:light-dark(#ebebeb,#2e2e2e);
+ --red:#e0283a;--redtxt:light-dark(#d01f31,#ff5a6a);--glass:light-dark(rgba(255,255,255,.9),rgba(18,18,18,.88));
+ --sh:0 6px 20px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.5));--sh2:0 10px 30px light-dark(rgba(0,0,0,.14),rgba(0,0,0,.6))}
+.air .nav{border-bottom:1px solid var(--line)}
+.air .pill{background:linear-gradient(90deg,#e61e4d,#d7192d 55%,#bd1e59)}
+
+/* trial notice */
+.air .trial{margin:0;padding:10px 22px;text-align:center;font-size:14px;background:var(--alt);color:var(--ink)}
+.air .trial a{color:var(--redtxt);font-weight:600}
+.air .trial+.hero{margin-top:0;padding-top:0}
+
+/* headings: friendly, semibold, not shouting */
+.air .h2,.air h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;letter-spacing:-.02em}
+.air .eyebrow{font-size:14px;font-weight:600;color:var(--mute);letter-spacing:0;text-transform:none}
+.air .sub{font-size:18px}
+
+/* hero: a big rounded photo with the title on it, and the finder pill under it */
+.air .hero{background:var(--bg);color:var(--ink)}
+.air .hero .w{text-align:left;padding-block:28px 12px}
+.air .hero-card{position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--sh)}
+.air .hero-card img{display:block;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;object-position:50% 35%}
+.air .hero-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.6))}
+.air .hero-tx{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:clamp(22px,4vw,48px);color:#fff}
+.air .hero h1{font-size:clamp(40px,6.4vw,84px);font-weight:800;letter-spacing:-.035em;line-height:1}
+.air .hero .lead{margin:12px 0 0;font-size:clamp(17px,2vw,22px);font-weight:500;max-width:none}
+.air .finder{display:flex;align-items:stretch;margin:-38px auto 0;position:relative;z-index:3;width:min(860px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--sh2);padding:8px}
+.air .finder a{flex:1;display:grid;gap:2px;padding:10px 24px;border-radius:999px;text-decoration:none;color:var(--ink)}
+.air .finder a+a:not(.go){border-left:1px solid var(--line)}
+.air .finder a:hover{background:var(--alt)}
+.air .finder b{font-size:14px}
+.air .finder span{font-size:13.5px;color:var(--mute)}
+.air .finder .go{flex:none;display:flex;align-items:center;gap:8px;padding:0 22px;background:linear-gradient(90deg,#e61e4d,#d7192d 55%,#bd1e59);color:#fff;font-weight:600}
+.air .finder .go:hover{background:linear-gradient(90deg,#d70466,#bd1e59);transform:scale(1.03)}
+.air .finder .go svg{width:20px;height:20px}
+.air .finder .go span{color:#fff;font-size:15px}
+
+/* categories: an icon row, the current one underlined */
+.air .cats{border-bottom:1px solid var(--line);margin-top:28px}
+.air .cats .w{display:flex;gap:clamp(18px,4vw,44px);overflow-x:auto;scrollbar-width:none;justify-content:center}
+.air .cats .w::-webkit-scrollbar{display:none}
+.air .cats a{flex:none;display:grid;justify-items:center;gap:8px;padding:12px 2px 14px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
+.air .cats a:hover{color:var(--ink);border-bottom-color:var(--line)}
+.air .cats svg{width:26px;height:26px}
+.air .cats a:hover svg{transform:translateY(-2px)}
+
+/* mission and numbers: calm */
+.air .mission [data-words]{font-size:clamp(26px,3.4vw,40px);font-weight:700;letter-spacing:-.02em}
+.air .stats{gap:16px}
+.air .stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--sh)}
+.air .stat b{color:var(--ink);font-size:clamp(40px,5vw,56px)}
+
+/* photos and cards: rounded, light shadow, lift on hover */
+.air .zoom .frame{border-radius:28px}
+.air .big{border-radius:28px;background:linear-gradient(140deg,#e61e4d,#d7192d 55%,#bd1e59);box-shadow:var(--sh2)}
+.air .steps li{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:none}
+.air .steps li:hover{box-shadow:var(--sh2);transform:translateY(-3px)}
+.air .steps li{transition:box-shadow .3s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.air .band.alt{background:var(--bg)}
+.air .post{background:transparent;box-shadow:none;padding:0;gap:6px;border-radius:0}
+.air .post:hover{transform:none;box-shadow:none}
+.air .post .img{margin:0 0 8px;max-width:100%;border-radius:20px;aspect-ratio:1/1;box-shadow:var(--sh)}
+.air .post .img img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.air .post:hover .img img{transform:scale(1.05)}
+.air .post h3{font-size:17px;letter-spacing:-.01em;line-height:1.25}
+.air .post p{font-size:15px}
+.air .post .more{display:none}
+.air .pages a{border:1px solid var(--line);box-shadow:none;border-radius:20px;background:var(--card)}
+.air .pages a:hover{box-shadow:var(--sh2)}
+.air .morebtn a{background:var(--ink);color:var(--bg);border-radius:12px}
+.air .morebtn a:hover{background:var(--ink);opacity:.85}
+.air footer{background:var(--alt);border-top:1px solid var(--line)}
+.air .thread{display:none}
+
+@media(max-width:860px){
+ .air .cats .w{justify-content:flex-start}
+ .air .hero-card img{aspect-ratio:4/5}
+ .air .finder{flex-direction:column;border-radius:24px;margin-top:-28px}
+ .air .finder a+a:not(.go){border-left:0;border-top:1px solid var(--line)}
+ .air .finder a{border-radius:16px}
+ .air .finder .go{justify-content:center;padding:14px;margin-top:6px;border-radius:16px}
+}
