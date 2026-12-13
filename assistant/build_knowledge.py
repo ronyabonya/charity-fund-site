@@ -41,7 +41,7 @@ out.append('')
 
 out.append('## Новини (кожна відкривається за адресою #news-N; від новіших до старіших)')
 for i, n in enumerate(data['news']):
-    out.append('### #news-%d · %s · тема: %s\n%s' % (i, n['t'], n.get('g', ''), n.get('s', '')))
+    out.append('### #news-%d · %s · тема: %s · дата: %s\n%s' % (i, n['t'], n.get('g', ''), n.get('d', 'невідома'), n.get('s', '')))
 out.append('')
 
 out.append('## Фотоальбоми галереї (кожен відкривається за адресою #album-N)')

@@ -52,8 +52,8 @@ const lede=s=>{
 const short=s=>{if(s.length<=150)return s;const c=s.slice(0,150);return c.slice(0,c.lastIndexOf(' ')).replace(/[,;:—–-]+$/,'')+'…'};
 const card=(n,i,lead)=>{
   const pic=n.i[0]?`<span class="img">${img(n.i[0],'')}</span>`:'';
-  return lead?`<button type="button" class="post lead" data-news="${i}">${pic}<span class="tx"><span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></span></button>`
-   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></button>`};
+  return lead?`<button type="button" class="post lead" data-news="${i}">${pic}<span class="tx"><span class="tag">${esc(n.g)}${n.d?` · <time datetime="${esc(n.d)}">${esc(fmtDate(n.d))}</time>`:''}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></span></button>`
+   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}${n.d?` · <time datetime="${esc(n.d)}">${esc(fmtDate(n.d))}</time>`:''}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></button>`};
 if(chips){
 const tags=['Усі',...new Set(NW.map(n=>n.g))];
 let tag='Усі',shown=6;
@@ -93,7 +93,7 @@ const openSheet=(html,set,title)=>{
 };
 const showNews=i=>{const n=NW[i];if(!n)return;
  const set=n.i.map(p=>[p,p]);
- openSheet(`${n.i[0]?`<div class="hero-img">${img(n.i[0],'')}</div>`:''}<div class="in"><span class="tag">${esc(n.g)}</span><h3 id="sheetTitle">${esc(n.t)}</h3><p>${esc(n.s)}</p>${set.length>1?`<h4>Фото</h4>${thumbs(set)}`:''}${n.u?`<a class="perma" href="news/${esc(n.u)}.html">Окрема сторінка новини</a>`:''}</div>`,set,n.t)};
+ openSheet(`${n.i[0]?`<div class="hero-img">${img(n.i[0],'')}</div>`:''}<div class="in"><span class="tag">${esc(n.g)}${n.d?` · <time datetime="${esc(n.d)}">${esc(fmtDate(n.d))}</time>`:''}</span><h3 id="sheetTitle">${esc(n.t)}</h3><p>${esc(n.s)}</p>${set.length>1?`<h4>Фото</h4>${thumbs(set)}`:''}${n.u?`<a class="perma" href="news/${esc(n.u)}.html">Окрема сторінка новини</a>`:''}</div>`,set,n.t)};
 const showAlbum=i=>{const a=AL[i];if(!a)return;
  openSheet(`<div class="in"><span class="tag">${esc(fmtDate(a.d))} · ${a.p.length} фото</span><h3 id="sheetTitle">${esc(a.t)}</h3>${thumbs(a.p)}</div>`,a.p,a.t)};
 const showProject=i=>{const p=projects[i];if(!p)return;const cv=pCover(p);const a=p.al!=null?AL[p.al]:null;

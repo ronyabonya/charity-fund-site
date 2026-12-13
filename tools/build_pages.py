@@ -33,6 +33,14 @@ def slugify(title, taken):
     taken.add(s)
     return s
 
+MON = ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень']
+
+
+def fmt_date(d):
+    y, m, dd = (d.split('-') + [None, None])[:3]
+    return f'{dd}.{m}.{y}' if dd else f'{MON[int(m) - 1]} {y}' if m else y
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -128,7 +136,8 @@ pages = {}
 for i, n in enumerate(NEWS):
     hero = f'<img class="hero" src="../img/{esc(n["i"][0])}" alt="">' if n['i'] else ''
     more = f'<h2>Фото</h2>{photos([(p, p) for p in n["i"][1:]])}' if len(n['i']) > 1 else ''
-    body = (f'<span class="tag">{esc(n["g"])}</span><h1>{esc(n["t"])}</h1>{hero}<p>{esc(n["s"])}</p>{more}'
+    when = f' · <time datetime="{esc(n["d"])}">{esc(fmt_date(n["d"]))}</time>' if n.get('d') else ''
+    body = (f'<span class="tag">{esc(n["g"])}{when}</span><h1>{esc(n["t"])}</h1>{hero}<p>{esc(n["s"])}</p>{more}'
             f'<a class="back" href="../news.html#news-{i}">Усі новини фонду</a>')
     pages[f'news/{n["u"]}.html'] = doc(f'news/{n["u"]}.html', n['t'], lede(n['s']), n['i'][0] if n['i'] else '', body)
 
