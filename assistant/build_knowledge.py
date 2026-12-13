@@ -7,7 +7,7 @@ import json, re, html, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 # the site's pages, home first; sections are found by id in any of them
-PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html']
+PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html']
 page = '\n'.join((root / f).read_text(encoding='utf8') for f in PAGES)
 appjs = (root / 'app.js').read_text(encoding='utf8')  # the projects live in the main script
 raw = (root / 'data.js').read_text(encoding='utf8').strip()

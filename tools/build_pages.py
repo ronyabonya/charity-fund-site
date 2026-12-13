@@ -169,7 +169,7 @@ data['pu'] = pslugs
 data_path.write_text('window.KF=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n',
                      encoding='utf8', newline='\n')
 
-MAIN_PAGES = ['about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'privacy.html']
+MAIN_PAGES = ['about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html']
 urls = [SITE] + [SITE + f for f in MAIN_PAGES] + [SITE + rel for rel in pages]
 (root / 'sitemap.xml').write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

@@ -76,6 +76,34 @@ renderNews();
 // home page: three latest news
 if($('latestList'))$('latestList').innerHTML=NW.slice(0,3).map((n,i)=>card(n,i,false)).join('');
 
+// calendar (events.html): fund events and team birthdays for the coming 12 months
+if($('cal')){
+ const MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+ const MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+ const today=new Date();today.setHours(0,0,0,0);
+ const end=new Date(today);end.setFullYear(end.getFullYear()+1);
+ const items=[];
+ for(const e of KF.events||[]){const d=new Date(e.d+'T00:00:00');if(d>=today&&d<end)items.push({d,e})}
+ for(const b of KF.birthdays||[]){const [m,dd]=String(b.md).split('-').map(Number);if(!m||!dd)continue;
+  let d=new Date(today.getFullYear(),m-1,dd);if(d<today)d=new Date(today.getFullYear()+1,m-1,dd);items.push({d,b})}
+ items.sort((x,y)=>x.d-y.d);
+ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const row=(it,first)=>{const d=it.d,isToday=+d===+today;
+  const badge=isToday?'<em>Сьогодні</em>':first?'<em>Найближче</em>':'';
+  const body=it.b
+   ?`<strong>${esc(it.b.n)} святкує день народження</strong><span>Команда фонду</span>`
+   :`<strong>${it.e.link?`<a href="${esc(it.e.link)}">${esc(it.e.title)}</a>`:esc(it.e.title)}</strong><span>${esc([it.e.time,it.e.place].filter(Boolean).join(' · '))}</span>`;
+  return `<li class="cal-i ${it.b?'bday':'event'}"><time datetime="${iso(d)}"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}</span></time><i aria-hidden="true">${it.b?'🎂':'★'}</i><div>${badge}${body}</div></li>`};
+ if(!items.length)$('cal').innerHTML='<p class="cal-empty">Найближчих подій поки немає.</p>';
+ else{
+  const groups=new Map();
+  for(const it of items){const k=it.d.getFullYear()*12+it.d.getMonth();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
+  let n=0;
+  $('cal').innerHTML=[...groups.values()].map(g=>`<section class="cal-m"><h2>${MN[g[0].d.getMonth()]} <small>${g[0].d.getFullYear()}</small></h2><ul>${g.map(it=>row(it,n++===0)).join('')}</ul></section>`).join('');
+  stagger($('cal'));
+ }
+}
+
 // albums
 if($('albums')){
 let albShown=8;
