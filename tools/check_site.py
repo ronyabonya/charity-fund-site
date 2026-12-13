@@ -121,5 +121,28 @@ for f in glob.glob('news/*.html') + glob.glob('projects/*.html'):
 for n in KF['news']:
     if not os.path.exists(f"news/{n.get('u')}.html"):
         issues.append(f'no page for news "{n["t"]}": run python tools/build_pages.py')
+
+# backlog.json (KF-027): valid JSON, every item complete, ids unique, known priority and status
+try:
+    B = json.load(open('backlog.json', encoding='utf8'))
+except Exception as e:
+    B = None; issues.append(f'backlog.json: cannot read ({e})')
+if B:
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(B.get('updated', ''))): issues.append('backlog.json: "updated" must be a date like 2026-12-13')
+    seen = set()
+    for it in B.get('items', []):
+        iid = it.get('id', '?')
+        if not re.fullmatch(r'KF-\d{3}', iid): issues.append(f'backlog.json: bad id {iid!r}')
+        if iid in seen: issues.append(f'backlog.json: duplicate id {iid}')
+        seen.add(iid)
+        for k in ('title', 'category', 'description', 'why', 'steps'):
+            if not it.get(k): issues.append(f'backlog.json: {iid} has no "{k}"')
+        if it.get('priority') not in B.get('priorities', {}): issues.append(f'backlog.json: {iid} has unknown priority {it.get("priority")!r}')
+        if it.get('status') not in B.get('statuses', {}): issues.append(f'backlog.json: {iid} has unknown status {it.get("status")!r}')
+    for x in B.get('log', []):
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(x.get('date', ''))) or not x.get('items'): issues.append(f'backlog.json: bad log entry {x.get("date")!r}')
+for f in ('backlog.html', 'backlog.js', 'AGENTS.md', 'CLAUDE.md'):
+    if not os.path.exists(f): issues.append(f'{f} is missing (KF-027)')
+
 print('\n'.join(issues) if issues else 'NO ISSUES')
 sys.exit(1 if issues else 0)

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>@font-face{font-family:Inter;src:url(fonts/inter-cyrillic.woff2) format("woff2");font-weight:100 900;font-display:swap}</style><!-- /frame-runtime -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Беклог сайту Фонду Карпінських</title>
+<meta name="claude:search" content="Беклог задач для сайту благодійного фонду із закладками: що зроблено, що в роботі, що варто ще зробити, перевірка безпеки та коду. Є привітання автору, журнал по днях, перевірка можливостей автоматизації соцмереж, картки задач з поясненням для чого і як реалізувати. Схоже на дошку задач або баг-трекер.">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);
+ --mute:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383b);--red:#d7192d;--redtxt:light-dark(#c3142a,#ff4d5e);
+ --ok:light-dark(#1a7f37,#3fb950)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.w{max-width:980px;margin:0 auto;padding:0 20px}
+header{background:var(--red);color:#fff;padding:36px 0 28px}
+header h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);letter-spacing:-.02em}
+header p{margin:0;opacity:.9}
+header a{color:#fff}
+.prog{margin-top:20px;background:rgba(255,255,255,.25);border-radius:99px;height:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .6s}
+.nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:18px;margin-top:10px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 8px}
+.bar button,.bar label{font:inherit;font-variant-numeric:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar label{display:inline-flex;gap:6px;align-items:center}
+h2{margin:30px 0 4px;font-size:24px}
+h2 small{font-size:15px;color:var(--mute);font-weight:500;margin-left:6px}
+.hint{color:var(--mute);margin:0 0 12px;font-size:15px}
+.grid{display:grid;gap:12px}
+details{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:14px 16px}
+details.p-urgent{border-left-color:var(--red)}
+details.p-important{border-left-color:#f08c00}
+details.p-improve{border-left-color:#1c7ed6}
+details.p-idea{border-left-color:#7950f2}
+details.s-done{opacity:.6}
+details.s-done .t{text-decoration:line-through}
+summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary .t{font-weight:600;flex:1}
+.id{font-size:13px;font-weight:600;color:var(--mute);flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12px;border-radius:99px;padding:2px 9px;background:var(--bg);color:var(--mute)}
+.tag.st-done{background:var(--ok);color:#fff}
+.tag.st-in_progress{background:#f08c00;color:#fff}
+.tag.prev{background:transparent;border:1px dashed var(--line)}
+.body{margin-top:10px}
+.body h3{font-size:14px;margin:12px 0 4px;color:var(--redtxt);text-transform:uppercase;letter-spacing:.04em}
+.body p{margin:0}
+.body ol{margin:0;padding-left:22px}
+.body li{margin:4px 0}
+code{font-size:13px;font-family:inherit;background:var(--bg);padding:1px 5px;border-radius:5px;word-break:break-word}
+.congrats{background:linear-gradient(135deg,#d7192d,#a30f20);color:#fff;border-radius:18px;padding:22px 22px 20px;margin:24px 0 4px;position:relative;overflow:hidden}
+.congrats h2{margin:0 0 8px;font-size:26px}
+.congrats p{margin:0;font-size:17px;line-height:1.55}
+.congrats::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12)}
+.tabs{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.tabrow::-webkit-scrollbar{display:none}
+.tabrow button{flex:none;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;min-height:44px}
+.tabrow button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tabrow b{font-weight:700;opacity:.8;margin-left:4px}
+.panel>h2{margin:30px 0 10px}
+.hint.lead{margin-top:22px;font-size:16px}
+.research,.sec{margin:24px 0 4px}
+.research h2,.sec h2{margin:0 0 6px}
+.rs{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:12px}
+.rs h3{margin:0;font-size:17px}
+.rs .v{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;margin:6px 0 8px;color:#fff}
+.rs .v.easy{background:var(--ok)}.rs .v.mid{background:#1c7ed6}.rs .v.hard{background:#f08c00}
+.rs p{margin:0}
+.rs .links{margin-top:8px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.chk{display:grid;gap:8px}
+.chk div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;padding:10px 14px}
+.chk div.warn{border-left-color:#f08c00}
+.chk b{display:block}
+.chk .st{font-size:12px;font-weight:700;margin-right:6px;color:var(--ok)}
+.chk .warn .st{color:#f08c00}
+.kudos{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;margin:24px 0 4px}
+.kudos h2{margin:0 0 8px;font-size:24px}
+.kudos>p{margin:0 0 6px}
+.kudos .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 28px;margin-top:10px}
+.kudos h3{font-size:14px;margin:10px 0 6px;color:var(--redtxt);text-transform:uppercase;letter-spacing:.04em}
+.kudos ul{margin:0;padding:0;list-style:none}
+.kudos li{position:relative;padding-left:26px;margin:7px 0}
+.kudos .ok li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+.kudos .nx li::before{content:"→";position:absolute;left:0;color:var(--redtxt);font-weight:800}
+.kudos .out{margin-top:12px;color:var(--mute)}
+.log{margin:28px 0 4px}
+.log h2{margin:0 0 10px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:12px}
+.day.today{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.day h3{margin:0 0 6px;font-size:17px}
+.day h3 small{color:var(--mute);font-weight:500;margin-left:8px;font-size:14px}
+.day h3 .now{background:var(--red);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;margin-left:8px;vertical-align:2px}
+.day ul{margin:0;padding-left:20px}
+.day li{margin:5px 0}
+.errs{margin:28px 0 4px}
+.errs h2{margin:0 0 4px}
+.err-c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:12px}
+.err-c h3{margin:0;font-size:17px}
+.err-c .where{color:var(--mute);font-size:14px;margin:2px 0 8px}
+.err-c h4{font-size:13px;margin:12px 0 4px;color:var(--redtxt);text-transform:uppercase;letter-spacing:.04em}
+.err-c p{margin:0}
+.opts{display:grid;gap:8px;margin-top:4px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.opt.rec{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.opt b{display:block}
+.opt .rb{display:inline-block;background:var(--ok);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;margin-left:6px;vertical-align:1px}
+.err-c.fixed{opacity:.65}
+.err-c .fx{display:inline-block;background:var(--ok);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;margin-left:8px;vertical-align:2px}
+.go{display:inline-block;margin-top:10px;color:var(--redtxt);font-weight:600;text-decoration:none}
+details:target{box-shadow:0 0 0 3px var(--red)}
+footer{color:var(--mute);font-size:14px;padding:40px 0}
+.err{background:var(--card);border:1px solid var(--red);padding:16px;border-radius:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+ <div class="w">
+  <h1>Беклог сайту Фонду Карпінських</h1>
+  <p id="about">Список задач: що виправити і що додати.</p>
+  <div class="prog" role="progressbar" aria-label="Прогрес" aria-valuemin="0" aria-valuemax="100" id="prog"><i id="progBar" style="width:0"></i></div>
+  <div class="nums" id="nums"></div>
+ </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Розділи беклогу">
+ <div class="w tabrow">
+  <button type="button" role="tab" id="t-done" data-tab="done">Що зроблено <b id="c-done"></b></button>
+  <button type="button" role="tab" id="t-progress" data-tab="progress">Що в роботі <b id="c-progress"></b></button>
+  <button type="button" role="tab" id="t-todo" data-tab="todo">Що варто ще зробити <b id="c-todo"></b></button>
+  <button type="button" role="tab" id="t-security" data-tab="security">Перевірка безпеки та коду</button>
+ </div>
+</nav>
+<main class="w">
+ <div class="panel" id="p-done" role="tabpanel" aria-labelledby="t-done">
+  <section class="congrats" id="congrats" hidden></section>
+  <section class="kudos" id="kudos" hidden></section>
+  <section class="log" id="log" hidden></section>
+  <h2>Виконані пункти</h2><div id="list-done"></div>
+ </div>
+ <div class="panel" id="p-progress" role="tabpanel" aria-labelledby="t-progress" hidden>
+  <p class="hint lead">Пункти, над якими вже працюють або які чекають на когось (фонд, власника ключа, доступ до репозиторію).</p>
+  <div id="list-progress"></div>
+ </div>
+ <div class="panel" id="p-todo" role="tabpanel" aria-labelledby="t-todo" hidden>
+  <section class="research" id="research" hidden></section>
+  <div class="bar" id="cats" role="group" aria-label="Категорія"></div>
+  <div id="list-todo"></div>
+ </div>
+ <div class="panel" id="p-security" role="tabpanel" aria-labelledby="t-security" hidden>
+  <section class="sec" id="sec" hidden></section>
+  <section class="errs" id="errs" hidden></section>
+ </div>
+</main>
+<footer class="w">Дані беруться з файлу <a href="backlog.json">backlog.json</a> у репозиторії. Щоб змінити статус, відредагуй цей файл. Сайт: <a href="https://ronyabonya.github.io/charity-fund-site/">ronyabonya.github.io/charity-fund-site</a></footer>
+
+<script defer src="backlog.js?v=1"></script>
+</body>
+</html>
