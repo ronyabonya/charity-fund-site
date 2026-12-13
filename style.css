@@ -365,3 +365,45 @@ footer a:hover{color:var(--ink)}
 .pages span{color:var(--mute);font-size:15px}
 .pages a::after{content:'›';color:var(--redtxt);font-weight:700;font-size:22px;margin-top:auto}
 
+
+/* softer motion (2026-12-13): smooth hovers, cards rising in turn, photos fading in,
+   gentle open/close of dialogs and the menu, cross-fade between pages */
+a,button,input,select,textarea,summary{transition:color .25s ease,background-color .25s ease,border-color .25s ease,box-shadow .3s ease,transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s ease}
+.pill:active,.chips button:active,.morebtn button:active,.morebtn a:active,.copy:active,.arrows button:active,.jform button:active{transform:scale(.97)}
+.jform input:focus,.jform select:focus,.jform textarea:focus{box-shadow:0 0 0 3px #e3001b55}
+:is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*,.thumbs button){animation:itemIn .75s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 70ms)}
+:is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*,.thumbs button):nth-child(2){--i:1}
+:is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*,.thumbs button):nth-child(3){--i:2}
+:is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*,.thumbs button):nth-child(4){--i:3}
+:is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*,.thumbs button):nth-child(5){--i:4}
+:is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*,.thumbs button):nth-child(6){--i:5}
+:is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*,.thumbs button):nth-child(n+7){--i:6}
+.pre :is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*){animation-play-state:paused}
+.still{animation:none!important}
+@keyframes itemIn{from{opacity:0;transform:translateY(22px) scale(.98)}}
+.fx img[loading=lazy]:not(.ok){opacity:0}
+.fx img[loading=lazy]{transition:opacity .6s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.page{animation:pageIn .6s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}}
+.sheet.closing{animation:sheetOut .24s cubic-bezier(.4,0,.7,.2) forwards}
+.sheet.closing::backdrop,.lb.closing::backdrop{animation:fadeOut .24s ease forwards}
+.lb[open]{animation:fade .3s ease}
+.lb.closing{animation:fadeOut .24s ease forwards}
+@keyframes sheetOut{to{opacity:0;transform:translateY(28px) scale(.98)}}
+@keyframes fadeOut{to{opacity:0}}
+@media(max-width:860px){
+ .menu.open{animation:menuIn .32s cubic-bezier(.2,.7,.2,1)}
+ .menu.open li{animation:itemIn .45s cubic-bezier(.2,.7,.2,1) backwards}
+ .menu.open li:nth-child(2){animation-delay:40ms}.menu.open li:nth-child(3){animation-delay:80ms}.menu.open li:nth-child(4){animation-delay:120ms}
+ .menu.open li:nth-child(5){animation-delay:160ms}.menu.open li:nth-child(6){animation-delay:200ms}.menu.open li:nth-child(n+7){animation-delay:240ms}
+}
+@keyframes menuIn{from{opacity:0;transform:translateY(-10px)}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+ .nav{view-transition-name:site-nav}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .fx img[loading=lazy]:not(.ok){opacity:1}
+}

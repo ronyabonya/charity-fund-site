@@ -9,6 +9,12 @@ const MON=['січень','лютий','березень','квітень','тр
 const fmtDate=d=>{const m=String(d).match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);if(!m)return d;return m[3]?`${m[3]}.${m[2]}.${m[1]}`:m[2]?`${MON[+m[2]-1]} ${m[1]}`:m[1]};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const src=p=>B+p;
+// soft animations: photos fade in once loaded; new cards rise in one after another
+const imgOk=e=>{if(e.target.tagName==='IMG')e.target.classList.add('ok')};
+document.addEventListener('load',imgOk,true);document.addEventListener('error',imgOk,true);
+document.querySelectorAll('img').forEach(i=>{if(i.complete)i.classList.add('ok')});
+document.documentElement.classList.add('fx');
+const stagger=(el,prev=0)=>[...el.children].forEach((c,k)=>{if(k<prev)c.classList.add('still');else c.style.setProperty('--i',String(Math.min(k-prev,8)))});
 const img=(p,alt,cls='ph')=>`<img class="${cls}" src="${esc(src(p))}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
 const projects=[
@@ -58,13 +64,13 @@ if(chips){
 const tags=['Усі',...new Set(NW.map(n=>n.g))];
 let tag='Усі',shown=6;
 chips.innerHTML=tags.map(t=>`<button type="button" aria-pressed="${t==='Усі'}">${esc(t)}</button>`).join('');
-const renderNews=()=>{
+const renderNews=(prev=0)=>{
  const list=NW.map((n,i)=>[n,i]).filter(([n])=>tag==='Усі'||n.g===tag);
- $('newsList').innerHTML=list.slice(0,shown).map(([n,i],k)=>card(n,i,k===0&&tag==='Усі')).join('');
+ $('newsList').innerHTML=list.slice(0,shown).map(([n,i],k)=>card(n,i,k===0&&tag==='Усі')).join('');stagger($('newsList'),prev);
  const mb=$('newsMore');mb.hidden=list.length<=shown;mb.textContent=`Показати ще новини (${list.length-shown})`;
 };
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tag=b.textContent;shown=6;for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b));renderNews()});
-$('newsMore').addEventListener('click',()=>{shown+=9;renderNews()});
+$('newsMore').addEventListener('click',()=>{const prev=shown;shown+=9;renderNews(prev)});
 renderNews();
 }
 // home page: three latest news
@@ -73,11 +79,12 @@ if($('latestList'))$('latestList').innerHTML=NW.slice(0,3).map((n,i)=>card(n,i,f
 // albums
 if($('albums')){
 let albShown=8;
-const renderAlb=()=>{
+const renderAlb=(prev=0)=>{
  $('albums').innerHTML=AL.slice(0,albShown).map((a,i)=>`<button type="button" class="alb" data-album="${i}">${img(a.p[0][0],'')}<b>${esc(a.t)}</b><span>${esc(fmtDate(a.d))} · ${a.p.length} фото</span></button>`).join('');
+ stagger($('albums'),prev);
  const mb=$('albMore');mb.hidden=AL.length<=albShown;
 };
-$('albMore').addEventListener('click',()=>{albShown=AL.length;renderAlb()});
+$('albMore').addEventListener('click',()=>{const prev=albShown;albShown=AL.length;renderAlb(prev)});
 renderAlb();
 $('galStat').textContent=`${AL.length} альбомів і ${AL.reduce((s,a)=>s+a.p.length,0).toLocaleString('uk-UA')} фото`;
 }
@@ -86,7 +93,11 @@ $('galStat').textContent=`${AL.length} альбомів і ${AL.reduce((s,a)=>s+
 const sheet=$('sheet'),body=$('sheetBody');
 const thumbs=(list,title)=>`<div class="thumbs">${list.map((p,k)=>`<button type="button" data-lb="${k}" aria-label="Відкрити фото ${k+1}">${img(p[0],'')}</button>`).join('')}</div>`;
 let lbSet=[],lbTitle='';
+// close a dialog with a short fade instead of making it vanish at once
+const shut=d=>{if(!d.open||d.classList.contains('closing'))return;if(reduce){d.close();return}
+ d.classList.add('closing');d._t=setTimeout(()=>{d.classList.remove('closing');d.close()},240)};
 const openSheet=(html,set,title)=>{
+ clearTimeout(sheet._t);sheet.classList.remove('closing');
  body.innerHTML=html;lbSet=set||[];lbTitle=title||'';
  if(!sheet.open)sheet.showModal();
  sheet.scrollTop=0;
@@ -103,22 +114,22 @@ const showProject=i=>{const p=projects[i];if(!p)return;const cv=pCover(p);const 
 let fromClick=false;
 const route=()=>{
  const m=location.hash.match(/^#(news|album|project)-(\d+)$/);
- if(!m){if(sheet.open)sheet.close();return}
+ if(!m){shut(sheet);return}
  const i=+m[2];const list={news:NW,album:AL,project:projects}[m[1]];
- if(!list[i]){history.replaceState(null,'',location.pathname+location.search);if(sheet.open)sheet.close();return}
+ if(!list[i]){history.replaceState(null,'',location.pathname+location.search);shut(sheet);return}
  ({news:showNews,album:showAlbum,project:showProject})[m[1]](i);
 };
 const go=h=>{fromClick=true;if(location.hash==='#'+h)route();else location.hash=h};
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-news],[data-album],[data-proj],[data-lb],[data-close]');if(!t)return;
- if(t.dataset.close!=null){if(t.closest('#lb'))lb.close();else closeSheet();return}
+ if(t.dataset.close!=null){if(t.closest('#lb'))shut(lb);else closeSheet();return}
  if(t.dataset.lb!=null){openLb(+t.dataset.lb);return}
  if(t.dataset.news!=null)go('news-'+t.dataset.news);
  else if(t.dataset.album!=null)go('album-'+t.dataset.album);
  else if(t.dataset.proj!=null)go('project-'+t.dataset.proj);
 });
-const closeSheet=()=>{if(fromClick&&history.length>1){fromClick=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);sheet.close()}};
+const closeSheet=()=>{if(fromClick&&history.length>1){fromClick=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);shut(sheet)}};
 sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
 sheet.addEventListener('close',()=>{if(/^#(news|album|project)-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)});
@@ -129,6 +140,7 @@ let lbCur=0;
 const openLb=k=>{
  strip.innerHTML=lbSet.map((p,j)=>`<figure><img src="${esc(src(p[1]))}" alt="${esc(lbTitle)}, фото ${j+1}" loading="lazy" decoding="async"></figure>`).join('');
  $('lbTitle').textContent=lbTitle;
+ clearTimeout(lb._t);lb.classList.remove('closing');
  lb.showModal();
  requestAnimationFrame(()=>{strip.scrollTo({left:k*strip.clientWidth,behavior:'instant'});lbCur=k;cnt.textContent=`${k+1} / ${lbSet.length}`;strip.focus()});
 };
@@ -138,6 +150,7 @@ $('lbPrev').addEventListener('click',()=>lbGo(-1));
 $('lbNext').addEventListener('click',()=>lbGo(1));
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();lbGo(1)}if(e.key==='ArrowLeft'){e.preventDefault();lbGo(-1)}});
 lb.addEventListener('close',()=>{strip.innerHTML=''});
+lb.addEventListener('cancel',e=>{e.preventDefault();shut(lb)});
 
 route();
 if($('yr'))$('yr').textContent=new Date().getFullYear();
