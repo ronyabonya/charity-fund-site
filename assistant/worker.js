@@ -134,23 +134,29 @@ const FORM_WINDOW_S = 10 * 60;           // per 10 minutes
 const FORM_TOPICS = ['Ідея для міста', 'Стипендія', 'Волонтерство', 'Подія', 'Інше'];
 const formHits = new Map();              // fallback when the FORM_KV binding is missing
 
-async function formLimited(env, ip) {
-  const now = Date.now();
-  const key = 'form:' + ip;
-  let list;
+// Only messages that passed every check and are really being sent count towards the limit,
+// so a typo in the email or a failed robot check does not use up someone's 3 messages.
+// Reading the list costs nothing; KV is written only when a message is sent.
+async function formSent(env, key, now) {
   if (env.FORM_KV) {
-    try {
-      list = JSON.parse((await env.FORM_KV.get(key)) || '[]').filter(t => now - t < FORM_WINDOW_S * 1000);
-      list.push(now);
-      await env.FORM_KV.put(key, JSON.stringify(list), { expirationTtl: FORM_WINDOW_S + 60 });
-      return list.length > FORM_LIMIT;
-    } catch (e) { console.log('form KV failed', String(e)); }
+    try { return JSON.parse((await env.FORM_KV.get(key)) || '[]').filter(t => now - t < FORM_WINDOW_S * 1000); }
+    catch (e) { console.log('form KV read failed', String(e)); }
   }
-  list = (formHits.get(key) || []).filter(t => now - t < FORM_WINDOW_S * 1000);
+  return (formHits.get(key) || []).filter(t => now - t < FORM_WINDOW_S * 1000);
+}
+async function formLimited(env, ip) {
+  return (await formSent(env, 'form:' + ip, Date.now())).length >= FORM_LIMIT;
+}
+async function formCount(env, ip) {
+  const now = Date.now(), key = 'form:' + ip;
+  const list = await formSent(env, key, now);
   list.push(now);
+  if (env.FORM_KV) {
+    try { await env.FORM_KV.put(key, JSON.stringify(list), { expirationTtl: FORM_WINDOW_S + 60 }); return; }
+    catch (e) { console.log('form KV write failed', String(e)); }
+  }
   formHits.set(key, list);
   if (formHits.size > 5000) formHits.clear();
-  return list.length > FORM_LIMIT;
 }
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max + 1);
@@ -191,6 +197,7 @@ async function handleForm(request, env, origin, ip) {
   if (env.TURNSTILE_SECRET && !(await humanCheck(env.TURNSTILE_SECRET, b.token, ip))) {
     return fail(403, 'Не вдалося перевірити, що ви не робот. Оновіть сторінку й спробуйте ще раз.', origin);
   }
+  await formCount(env, ip);
   try {
     const r = await fetch('https://formsubmit.co/ajax/' + formTo(env), {
       method: 'POST',
