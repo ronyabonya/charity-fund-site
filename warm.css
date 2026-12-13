@@ -1,0 +1,77 @@
+/* Trial "warm" look (redesign.html only, 2026-12-13).
+   Same site, softer feel: milky background instead of pure white, warm graphite text,
+   serif headings with an italic red word, arched photos, soft warm shadows.
+   Red stays the accent colour of the fund, but no longer fills whole screens. */
+html.warm{
+ --bg:light-dark(#fdf8f3,#17120f);--alt:light-dark(#f7ede2,#211a16);--card:light-dark(#fffdfa,#2a211c);
+ --ink:light-dark(#3a2a24,#f6eee7);--mute:light-dark(#7d6b60,#b9aa9f);--line:light-dark(#eadccd,#3d322b);
+ --red:#d0202f;--redtxt:light-dark(#b8142a,#ff6b78);--glass:light-dark(rgba(253,248,243,.8),rgba(23,18,15,.78));
+ --rose:light-dark(#fbe4e1,#3a1f20);--shadow:0 14px 40px light-dark(rgba(90,50,30,.09),rgba(0,0,0,.35));
+ --serif:Georgia,"Times New Roman",serif}
+.warm body{font-weight:400}
+
+/* trial notice */
+.warm .trial{margin:0;padding:10px 22px;text-align:center;font-size:14px;background:var(--rose);color:var(--ink)}
+.warm .trial a{color:var(--redtxt);font-weight:600}
+
+/* headings: serif, lighter, one italic red word */
+.warm h1,.warm h2,.warm .h2,.warm .howto h3,.warm .post h3,.warm .sheet h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em}
+.warm h1 em,.warm h2 em,.warm h3 em{font-style:italic;color:var(--redtxt)}
+.warm .eyebrow{font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;letter-spacing:0;text-transform:none;color:var(--redtxt)}
+
+/* hero: cream, text + arched photo, red thread over it */
+.warm .hero{background:var(--alt);color:var(--ink)}
+.warm .hero .w.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(28px,5vw,72px);text-align:left;padding-block:clamp(56px,8vw,110px) clamp(64px,9vw,120px)}
+.warm .hero h1{font-size:clamp(48px,7.4vw,100px);font-weight:400;letter-spacing:-.03em;line-height:1}
+.warm .hero .lead{margin:22px 0 32px;font-weight:400;color:var(--mute);max-width:24em;opacity:1}
+.warm .hero .acts{justify-content:flex-start}
+.warm .hero .eyebrow{margin-bottom:14px}
+.warm .thread path{stroke:var(--red)}
+.warm .thread .t1{opacity:.45}.warm .thread .t2{opacity:.25}
+.warm .pill.w2{background:var(--red);color:#fff}
+.warm .pill.gh{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.warm .hero-ph{margin:0;position:relative;justify-self:center;width:min(100%,390px)}
+.warm .hero-ph img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;border-radius:999px 999px 32px 32px;box-shadow:var(--shadow)}
+.warm .hero-ph figcaption{position:absolute;left:-14px;bottom:28px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:var(--shadow)}
+.warm .hero-ph figcaption::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:1px}
+.warm .hero-ph{animation-delay:.3s}
+
+/* mission and numbers */
+.warm .mission [data-words]{font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+.warm .mission [data-words] .red{font-style:italic}
+.warm .stat b{font-family:var(--serif);font-weight:400;color:var(--redtxt)}
+
+/* soft surfaces */
+.warm .band.alt{border-radius:clamp(28px,5vw,64px);margin-inline:clamp(0px,1.6vw,20px)}
+.warm .post,.warm .rep,.warm .pages a,.warm .way,.warm .donate,.warm .jform{background:var(--card);box-shadow:var(--shadow);border-radius:28px}
+.warm .post:hover,.warm .pages a:hover{box-shadow:0 22px 50px light-dark(rgba(90,50,30,.14),rgba(0,0,0,.45))}
+.warm .post .img{border-radius:20px}
+.warm .post.lead{background:var(--red)}
+.warm .steps li{background:var(--card);box-shadow:var(--shadow);border-radius:28px}
+.warm .steps li::before{background:var(--rose);color:var(--redtxt);font-family:var(--serif);font-weight:400;font-size:18px}
+.warm .big{border-radius:999px 999px 32px 32px;background:linear-gradient(165deg,#e2404c,#c4142a);aspect-ratio:4/5;box-shadow:var(--shadow)}
+.warm .big b{font-family:var(--serif);font-weight:400}
+.warm .bar i{background:var(--alt)}
+.warm .zoom .frame{border-radius:40px}
+.warm .morebtn a,.warm .morebtn button{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.warm .morebtn a:hover{background:var(--ink);color:var(--bg)}
+
+/* photo + text split with an arched photo */
+.warm .split{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,64px);align-items:center}
+.warm .split .steps{grid-template-columns:1fr}
+.warm .arch{margin:0}
+.warm .arch img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:999px 999px 28px 28px;box-shadow:var(--shadow)}
+
+footer{transition:background-color .35s}
+.warm footer{background:var(--alt)}
+
+@media(max-width:860px){
+ .warm .hero .w.hero-grid{grid-template-columns:1fr;text-align:center}
+ .warm .hero .lead{margin-inline:auto}
+ .warm .hero .acts{justify-content:center}
+ .warm .hero-ph{width:min(78%,340px)}
+ .warm .hero-ph figcaption{left:50%;transform:translateX(-50%);bottom:-16px;white-space:nowrap}
+ .warm .split{grid-template-columns:1fr}
+ .warm .arch{width:min(70%,300px);justify-self:center}
+}
+.warm .trial+.hero{margin-top:0;padding-top:0}
