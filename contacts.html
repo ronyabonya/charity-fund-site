@@ -22,7 +22,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<script src="theme.js?v=1"></script>
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Перейти до змісту</a>
@@ -38,6 +39,7 @@
    <li><a href="reports.html">Підсумки</a></li>
    <li><a href="contacts.html" class="on" aria-current="page">Контакти</a></li>
   </ul>
+  <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="Увімкнути темну тему"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <a class="pill" href="join.html#donate">Підтримати</a>
   <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h16M2 14h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
  </div>
@@ -90,7 +92,7 @@
 </dialog>
 
 <script defer src="data.js?v=6"></script>
-<script defer src="app.js?v=7"></script>
+<script defer src="app.js?v=8"></script>
 <script defer src="assistant/chat.js?v=8"></script>
 </body>
 </html>
