@@ -123,7 +123,11 @@ function cleanMessages(input) {
 // Checks, in order: Origin (above), size, 3 sends per IP per 10 minutes, trap field,
 // every field on the server, Turnstile. Only then the message goes to FormSubmit,
 // which emails it to the fund. Nothing is stored here.
-const FORM_TO = 'karpinskyy.fund@gmail.com';
+// Where form messages go: the Worker variable FORM_TO (Settings -> Variables and Secrets).
+// Before the site's release it is a test inbox; at release set it to the fund's address.
+// Visitors are always told to write to FUND_EMAIL if sending fails.
+const FUND_EMAIL = 'karpinskyy.fund@gmail.com';
+const formTo = env => (/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(env.FORM_TO || '') ? env.FORM_TO : FUND_EMAIL);
 const FORM_MAX_BODY = 8000;
 const FORM_LIMIT = 3;                    // sends per IP
 const FORM_WINDOW_S = 10 * 60;           // per 10 minutes
@@ -174,7 +178,7 @@ function ok(origin) {
 }
 
 async function handleForm(request, env, origin, ip) {
-  if (await formLimited(env, ip)) return fail(429, 'Забагато повідомлень. Спробуйте за 10 хвилин або напишіть на ' + FORM_TO + '.', origin);
+  if (await formLimited(env, ip)) return fail(429, 'Забагато повідомлень. Спробуйте за 10 хвилин або напишіть на ' + FUND_EMAIL + '.', origin);
   const raw = await request.text();
   if (raw.length > FORM_MAX_BODY) return fail(413, 'Задовге повідомлення.', origin);
   let b;
@@ -188,7 +192,7 @@ async function handleForm(request, env, origin, ip) {
     return fail(403, 'Не вдалося перевірити, що ви не робот. Оновіть сторінку й спробуйте ще раз.', origin);
   }
   try {
-    const r = await fetch('https://formsubmit.co/ajax/' + FORM_TO, {
+    const r = await fetch('https://formsubmit.co/ajax/' + formTo(env), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: SITE.replace(/\/[^/]*\/$/, ''), Referer: SITE + 'join.html' },
       body: JSON.stringify({
@@ -205,11 +209,11 @@ async function handleForm(request, env, origin, ip) {
     const res = await r.json().catch(() => ({}));
     if (!r.ok || String(res.success) !== 'true') {
       console.log('formsubmit failed', r.status, JSON.stringify(res).slice(0, 300));
-      return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FORM_TO + '.', origin);
+      return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FUND_EMAIL + '.', origin);
     }
   } catch (e) {
     console.log('formsubmit error', String(e));
-    return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FORM_TO + '.', origin);
+    return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FUND_EMAIL + '.', origin);
   }
   return ok(origin);
 }
