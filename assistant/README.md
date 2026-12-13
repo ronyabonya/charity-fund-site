@@ -33,7 +33,7 @@
 1. **Оновити код воркера.** Cloudflare → Workers & Pages → `kf-assistant` → Edit code: замініть весь код новим `worker.js` → Deploy.
 2. **Ліміт витрат (обов'язково).** https://platform.claude.com → Settings → Limits: задайте місячний ліміт, наприклад 10–20 доларів. Це єдиний справжній «стоп-кран»: інші захисти лише зменшують ризик.
 3. **Спільний ліміт запитів (бажано).** Без нього кожна копія воркера рахує запити окремо, тож справжній ліміт буває більшим за 20. У воркері: Settings → Bindings → Add → Rate limiting. Назва змінної `RATE_LIMITER`, ліміт 20, період 60 секунд. Код сам почне ним користуватися.
-4. **Перевірка «не робот» Turnstile.** Віджет «kf-assistant chat» створено 13 грудня, site key уже в `chat.js`; лишилося додати Secret key у воркер. Cloudflare → Turnstile → Add widget, домен `ronyabonya.github.io`, режим Invisible. Отримаєте два ключі:
+4. **Перевірка «не робот» Turnstile.** Віджет «kf-assistant chat» створено 13 грудня, site key у `chat.js`, секрет `TURNSTILE_SECRET` додано у воркер 13 грудня. Cloudflare → Turnstile → Add widget, домен `ronyabonya.github.io`, режим Invisible. Отримаєте два ключі:
    - **Site key** вставте в `TURNSTILE_SITEKEY` на початку `chat.js` (або надішліть Claude). Він не секретний.
    - **Secret key** додайте у воркер як Secret з назвою `TURNSTILE_SECRET`.
    Вмикайте обидва одночасно: якщо секрет у воркері є, а ключа на сайті немає, помічник відмовлятиме всім.
