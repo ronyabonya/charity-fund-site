@@ -258,6 +258,18 @@ const io=new IntersectionObserver(es=>{
 },{threshold:.18});
 for(const el of blocks){if(!reduce&&el.getBoundingClientRect().top>innerHeight)el.classList.add('pre');io.observe(el)}
 if($('bars'))io.observe($('bars'));
+// home page: intakes 1–19, always five at a time, switched with the arrows (newest first)
+if($('barsPager')){
+ const bars=[...$('bars').querySelectorAll('.bar')],per=Math.min(5,bars.length),last=bars.length-per,pg=$('barsPager'),pos=pg.querySelector('span');
+ const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV'];
+ let p=last;
+ const show=anim=>{const a=p,b=p+per;bars.forEach((el,k)=>{el.hidden=k<a||k>=b});
+  pos.textContent=`${R[a]}–${R[b-1]} набори з ${bars.length}`;
+  pg.querySelector('[data-step="-1"]').disabled=p===0;pg.querySelector('[data-step="1"]').disabled=p===last;
+  if(anim&&!reduce&&!$('bars').classList.contains('wait')){$('bars').classList.add('wait');requestAnimationFrame(()=>requestAnimationFrame(()=>$('bars').classList.remove('wait')))}};
+ pg.hidden=false;show(false);
+ pg.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b||b.disabled)return;p=Math.max(0,Math.min(last,p+per* +b.dataset.step));show(true)});
+}
 document.querySelectorAll('.big [data-count]').forEach(el=>io.observe(el));
 
 // scroll effects on the home page: hero parallax, mission words, zoom photo

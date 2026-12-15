@@ -450,3 +450,13 @@ body,.nav,footer,.post,.rep,.way,.donate,.jform,.steps li,.band{transition:backg
 .intakes .bars{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px 40px}
 .intakes .bar div{font-size:15px}
 .intakes small{display:block;margin-top:22px;color:var(--mute);font-size:14px}
+
+/* home page intakes switcher */
+.pager{display:flex;align-items:center;gap:14px;margin-top:4px}
+.pager span{flex:1;text-align:center;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.pg{width:48px;height:48px;border-radius:50%;border:0;background:var(--alt);color:inherit;font:inherit;font-size:22px;line-height:1;cursor:pointer;transition:background .25s,transform .25s}
+.pg:hover:not(:disabled){background:var(--red);color:#fff}
+.pg:active:not(:disabled){transform:scale(.94)}
+.pg:disabled{opacity:.35;cursor:default}
+.pg:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.bar[hidden]{display:none}

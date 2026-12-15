@@ -24,7 +24,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "NGO", "name": "Благодійна організація «Фонд Карпінських»", "alternateName": "Karpinskyy Foundation", "url": "https://ronyabonya.github.io/charity-fund-site/", "logo": "https://ronyabonya.github.io/charity-fund-site/img/apple-touch-icon.png", "image": "https://ronyabonya.github.io/charity-fund-site/img/og.jpg", "email": "karpinskyy.fund@gmail.com", "telephone": "+380504066554", "taxID": "37969188", "foundingDate": "2017", "address": {"@type": "PostalAddress", "streetAddress": "вул. Коновальця, 3", "addressLocality": "Стрий", "addressRegion": "Львівська область", "postalCode": "82400", "addressCountry": "UA"}, "sameAs": ["https://www.instagram.com/karpinskyy.foundation/", "https://www.facebook.com/karpinskyy.foundation/"]}</script>
 <link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <script src="theme.js?v=1"></script>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Перейти до змісту</a>
@@ -87,13 +87,27 @@
     <span>стипендіати за 19 наборів</span>
    </div>
    <div>
-    <div class="bars wait" id="bars">
-     <div class="bar"><div><span>VIII набір · вересень 2020</span><b>88</b></div><i><em style="--v:39%"></em></i></div>
-     <div class="bar"><div><span>IX набір · березень 2021</span><b>118</b></div><i><em style="--v:53%"></em></i></div>
-     <div class="bar"><div><span>XII набір · лютий 2023</span><b>175</b></div><i><em style="--v:78%"></em></i></div>
-     <div class="bar"><div><span>XIII набір · 2023</span><b>191</b></div><i><em style="--v:86%"></em></i></div>
-     <div class="bar"><div><span>XIV набір · 2024</span><b>223</b></div><i><em style="--v:100%"></em></i></div>
-     <small>Як росла спільнота стипендіатів у 2020–2024 роках, за новинами фонду. Відтоді відбулося ще п'ять наборів, і разом стипендіатів 383 (за даними фонду, кожного враховано один раз).</small>
+    <div class="bars wait" id="bars" aria-label="Стипендіати в кожному наборі">
+     <div class="bar"><div><span>I набір</span><b>11 стипендіатів</b></div><i><em style="--v:29%"></em></i></div>
+     <div class="bar"><div><span>II набір</span><b>10 стипендіатів</b></div><i><em style="--v:26%"></em></i></div>
+     <div class="bar"><div><span>III набір</span><b>11 стипендіатів</b></div><i><em style="--v:29%"></em></i></div>
+     <div class="bar"><div><span>IV набір</span><b>11 стипендіатів</b></div><i><em style="--v:29%"></em></i></div>
+     <div class="bar"><div><span>V набір</span><b>12 стипендіатів</b></div><i><em style="--v:32%"></em></i></div>
+     <div class="bar"><div><span>VI набір</span><b>11 стипендіатів</b></div><i><em style="--v:29%"></em></i></div>
+     <div class="bar"><div><span>VII набір</span><b>13 стипендіатів</b></div><i><em style="--v:34%"></em></i></div>
+     <div class="bar"><div><span>VIII набір</span><b>14 стипендіатів</b></div><i><em style="--v:37%"></em></i></div>
+     <div class="bar"><div><span>IX набір</span><b>23 стипендіати</b></div><i><em style="--v:61%"></em></i></div>
+     <div class="bar"><div><span>X набір</span><b>13 стипендіатів</b></div><i><em style="--v:34%"></em></i></div>
+     <div class="bar"><div><span>XI набір</span><b>21 стипендіат</b></div><i><em style="--v:55%"></em></i></div>
+     <div class="bar"><div><span>XII набір</span><b>22 стипендіати</b></div><i><em style="--v:58%"></em></i></div>
+     <div class="bar"><div><span>XIII набір</span><b>16 стипендіатів</b></div><i><em style="--v:42%"></em></i></div>
+     <div class="bar"><div><span>XIV набір</span><b>32 стипендіати</b></div><i><em style="--v:84%"></em></i></div>
+     <div class="bar"><div><span>XV набір</span><b>32 стипендіати</b></div><i><em style="--v:84%"></em></i></div>
+     <div class="bar"><div><span>XVI набір</span><b>32 стипендіати</b></div><i><em style="--v:84%"></em></i></div>
+     <div class="bar"><div><span>XVII набір</span><b>30 стипендіатів</b></div><i><em style="--v:79%"></em></i></div>
+     <div class="bar"><div><span>XVIII набір</span><b>31 стипендіат</b></div><i><em style="--v:82%"></em></i></div>
+     <div class="bar"><div><span>XIX набір</span><b>38 стипендіатів</b></div><i><em style="--v:100%"></em></i></div>
+     <div class="pager" id="barsPager" hidden><button type="button" class="pg" data-step="-1" aria-label="Попередні набори">←</button><span aria-live="polite"></span><button type="button" class="pg" data-step="1" aria-label="Наступні набори">→</button></div>
     </div>
    </div>
   </div>
@@ -156,7 +170,7 @@
 </dialog>
 
 <script defer src="data.js?v=7"></script>
-<script defer src="app.js?v=10"></script>
+<script defer src="app.js?v=11"></script>
 <script defer src="assistant/chat.js?v=8"></script>
 </body>
 </html>
