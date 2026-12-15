@@ -198,29 +198,36 @@ async function handleForm(request, env, origin, ip) {
     return fail(403, 'Не вдалося перевірити, що ви не робот. Оновіть сторінку й спробуйте ще раз.', origin);
   }
   await formCount(env, ip);
+  const data = {
+    _subject: 'Сайт фонду: ' + form.topic,
+    _template: 'table',
+    _captcha: 'false',
+    _replyto: form.email,
+    "Ім'я": form.name,
+    'Пошта': form.email,
+    'Тема': form.topic,
+    'Повідомлення': form.message,
+  };
+  const url = 'https://formsubmit.co/ajax/' + formTo(env);
+  // FormSubmit limits by IP, and Worker IPs are shared with other sites, so it often answers 429.
+  // Then the checked message goes back to the visitor's browser, which sends it to FormSubmit itself.
+  const relay = () => new Response(JSON.stringify({ ok: false, relay: url, data }), {
+    status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin) },
+  });
   try {
-    const r = await fetch('https://formsubmit.co/ajax/' + formTo(env), {
+    const r = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: SITE.replace(/\/[^/]*\/$/, ''), Referer: SITE + 'join.html' },
-      body: JSON.stringify({
-        _subject: 'Сайт фонду: ' + form.topic,
-        _template: 'table',
-        _captcha: 'false',
-        _replyto: form.email,
-        "Ім'я": form.name,
-        'Пошта': form.email,
-        'Тема': form.topic,
-        'Повідомлення': form.message,
-      }),
+      body: JSON.stringify(data),
     });
     const res = await r.json().catch(() => ({}));
     if (!r.ok || String(res.success) !== 'true') {
-      console.log('formsubmit failed', r.status, JSON.stringify(res).slice(0, 300));
-      return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FUND_EMAIL + '.', origin);
+      console.log('formsubmit failed, relaying via browser', r.status, JSON.stringify(res).slice(0, 300));
+      return relay();
     }
   } catch (e) {
-    console.log('formsubmit error', String(e));
-    return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FUND_EMAIL + '.', origin);
+    console.log('formsubmit error, relaying via browser', String(e));
+    return relay();
   }
   return ok(origin);
 }

@@ -304,6 +304,14 @@ if(jf){
    const r=await fetch(URL_FORM,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:jf.elements.name.value,email:jf.elements.email.value,topic:jf.elements.topic.value,message:jf.elements.message.value,website:jf.elements.website.value,token:tok})});
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error(d.error||'Не вдалося надіслати. Напишіть, будь ласка, на karpinskyy.fund@gmail.com.');
+   if(d.relay&&/^https:\/\/formsubmit\.co\/ajax\//.test(d.relay)){
+    // The worker checked the message, but FormSubmit refused the worker; send it from this browser.
+    const r2=await fetch(d.relay,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d.data)});
+    const d2=await r2.json().catch(()=>({}));
+    if(String(d2.success)!=='true'){
+     if(/activat/i.test(d2.message||'')){jf.reset();say('Форму ще не активовано: на пошту фонду надіслано лист для активації.','ok');return}
+     throw new Error('Не вдалося надіслати. Напишіть, будь ласка, на karpinskyy.fund@gmail.com.')}
+   }
    jf.reset();say('Дякуємо! Повідомлення надіслано, ми відповімо на вашу пошту.','ok');
   }catch(err){say(err.message,'err')}
   finally{btn.disabled=false;tsTok='';if(tsId!==null)try{turnstile.reset(tsId)}catch(_){}}
