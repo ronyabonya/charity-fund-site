@@ -57,9 +57,11 @@ const lede=s=>{
  return short(s)};
 const short=s=>{if(s.length<=150)return s;const c=s.slice(0,150);return c.slice(0,c.lastIndexOf(' ')).replace(/[,;:—–-]+$/,'')+'…'};
 const card=(n,i,lead)=>{
-  const pic=n.i[0]?`<span class="img">${img(n.i[0],'')}</span>`:'';
-  return lead?`<button type="button" class="post lead" data-news="${i}">${pic}<span class="tx"><span class="tag">${esc(n.g)}${n.d?` · <time datetime="${esc(n.d)}">${esc(fmtDate(n.d))}</time>`:''}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></span></button>`
-   :`<button type="button" class="post" data-news="${i}">${pic}<span class="tag">${esc(n.g)}${n.d?` · <time datetime="${esc(n.d)}">${esc(fmtDate(n.d))}</time>`:''}</span><h3>${esc(n.t)}</h3><p>${esc(lede(n.s))}</p><span class="more">Читати</span></button>`};
+  const pic=n.i[0]?`<span class="img">${img(n.i[0],'')}</span>`:'',H=$('newsList')?'h2':'h3';
+  const tx=`<span class="tag">${esc(n.g)}${n.d?` · <time datetime="${esc(n.d)}">${esc(fmtDate(n.d))}</time>`:''}</span><${H}>${esc(n.t)}</${H}><p>${esc(lede(n.s))}</p><span class="more">Читати</span>`;
+  // a real link (KF-065): new tab, copy link and search engines work; a plain click still opens the pop-up
+  const href=n.u?`news/${esc(n.u)}.html`:`#news-${i}`;
+  return `<a class="post${lead?' lead':''}" href="${href}" data-news="${i}">${pic}${lead?`<span class="tx">${tx}</span>`:tx}</a>`};
 if(chips){
 const tags=['Усі',...new Set(NW.map(n=>n.g))];
 let tag='Усі',shown=6;
@@ -163,6 +165,7 @@ const go=h=>{fromClick=true;if(location.hash==='#'+h)route();else location.hash=
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-news],[data-album],[data-proj],[data-lb],[data-close]');if(!t)return;
+ if(t.tagName==='A'){if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault()}
  if(t.dataset.close!=null){if(t.closest('#lb'))shut(lb);else closeSheet();return}
  if(t.dataset.lb!=null){openLb(+t.dataset.lb);return}
  if(t.dataset.news!=null)go('news-'+t.dataset.news);

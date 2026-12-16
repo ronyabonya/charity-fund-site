@@ -6,12 +6,14 @@ not inside this project folder, so submit sitemap.xml in Google Search Console i
 The main page keeps its quick pop-up windows; these pages give every news item
 and project its own address that Google can index and people can share.
 
-Run after any change to data.js or to the projects in index.html:
+Run after any change to data.js or to the projects in index.html
+(first python tools/make_og.py, which makes the 1200x630 previews for news):
     python tools/build_pages.py
 then also:
     python assistant/build_knowledge.py
 """
 import html, json, pathlib, re
+from urllib.parse import quote
 
 SITE = 'https://ronyabonya.github.io/charity-fund-site/'
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -90,11 +92,19 @@ h2{font-size:22px;margin:40px 0 14px}.hero{width:100%;border-radius:20px;margin:
 .grid a{display:block}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--alt);display:block}
 ul.l{padding-left:20px}ul.l li{margin:6px 0}
 .back{display:inline-flex;align-items:center;min-height:44px;margin-top:36px;padding:0 20px;border-radius:999px;background:#d7192d;color:#fff;text-decoration:none;font-weight:600}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:36px}.share b{width:100%;font-size:15px}
+.share a,.share button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.share a:hover,.share button:hover{background:var(--alt)}
 footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-block:24px}footer a{color:inherit}:root[data-theme=dark]{color-scheme:dark}.theme{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:auto}.theme:hover{background:var(--alt)}.theme .sun,[data-theme=dark] .theme .moon{display:none}[data-theme=dark] .theme .sun{display:block}"""
 
-def doc(path, title, desc, image, body):
+def doc(path, title, desc, image, body, og=None, published=None):
     url = SITE + path
-    img_url = SITE + 'img/' + image if image else SITE + 'img/og.jpg'
+    # og: a ready 1200x630 crop from tools/make_og.py; img/og.jpg is 1200x630 too
+    if og or not image:
+        img_url = SITE + 'img/' + (og or 'og.jpg')
+        size = '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
+    else:
+        img_url, size = SITE + 'img/' + image, ''
+    extra = f'\n<meta property="article:published_time" content="{esc(published)}">' if published else ''
     return f"""<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -113,9 +123,10 @@ def doc(path, title, desc, image, body):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{esc(img_url)}">
+<meta property="og:image" content="{esc(img_url)}">{size}
+<meta property="og:image:alt" content="{esc(title)}">{extra}
 <meta name="twitter:card" content="summary_large_image">
-<script src="../theme.js?v=1"></script>
+<script src="../theme.js?v=1"></script>{'<script src="../share.js?v=1" defer></script>' if 'data-copy' in body else ''}
 <style>{CSS}</style>
 </head>
 <body>
@@ -138,9 +149,19 @@ for i, n in enumerate(NEWS):
     hero = f'<img class="hero" src="../img/{esc(n["i"][0])}" alt="">' if n['i'] else ''
     more = f'<h2>Фото</h2>{photos([(p, p) for p in n["i"][1:]])}' if len(n['i']) > 1 else ''
     when = f' · <time datetime="{esc(n["d"])}">{esc(fmt_date(n["d"]))}</time>' if n.get('d') else ''
-    body = (f'<span class="tag">{esc(n["g"])}{when}</span><h1>{esc(n["t"])}</h1>{hero}<p>{esc(n["s"])}</p>{more}'
+    url = SITE + f'news/{n["u"]}.html'
+    u, t = quote(url, safe=''), quote(n['t'], safe='')
+    # share buttons are plain links, no third-party scripts (KF-061)
+    share = ('<div class="share"><b>Поділитися новиною</b>'
+             f'<a href="https://t.me/share/url?url={u}&amp;text={t}" target="_blank" rel="noopener">Telegram</a>'
+             f'<a href="https://www.facebook.com/sharer/sharer.php?u={u}" target="_blank" rel="noopener">Facebook</a>'
+             f'<a href="viber://forward?text={t}%20{u}">Viber</a>'
+             f'<button type="button" data-copy="{esc(url)}" hidden>Скопіювати посилання</button></div>')
+    body = (f'<span class="tag">{esc(n["g"])}{when}</span><h1>{esc(n["t"])}</h1>{hero}<p>{esc(n["s"])}</p>{more}{share}'
             f'<a class="back" href="../news.html#news-{i}">Усі новини фонду</a>')
-    pages[f'news/{n["u"]}.html'] = doc(f'news/{n["u"]}.html', n['t'], lede(n['s']), n['i'][0] if n['i'] else '', body)
+    og = f'og/news/{n["u"]}.jpg'
+    pages[f'news/{n["u"]}.html'] = doc(f'news/{n["u"]}.html', n['t'], lede(n['s']), n['i'][0] if n['i'] else '', body,
+                                       og if (root / 'img' / og).exists() else None, n.get('d'))
 
 for i, (p, slug) in enumerate(zip(projects, pslugs)):
     a = ALBUMS[p['al']] if p['al'] is not None and p['al'] < len(ALBUMS) else None
@@ -188,7 +209,7 @@ def pic(path, cls='ph'):
 cards = []
 for k, n in enumerate(NEWS):
     im = f'<span class="img">{pic(n["i"][0])}</span>' if n['i'] else ''
-    tag = f'<span class="tag">{esc(n["g"])}{when(n.get("d"))}</span><h3>{esc(n["t"])}</h3><p>{esc(lede(n["s"]))}</p><span class="more">Читати</span>'
+    tag = f'<span class="tag">{esc(n["g"])}{when(n.get("d"))}</span><h2>{esc(n["t"])}</h2><p>{esc(lede(n["s"]))}</p><span class="more">Читати</span>'
     cards.append(f'<a class="post lead" href="news/{n["u"]}.html">{im}<span class="tx">{tag}</span></a>' if k == 0
                  else f'<a class="post" href="news/{n["u"]}.html">{im}{tag}</a>')
 put('news.html', 'news', ''.join(cards))
