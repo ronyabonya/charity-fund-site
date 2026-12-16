@@ -18,7 +18,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .w{max-width:760px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-left,0px))}
 header{border-bottom:1px solid var(--line)}header .w{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px}
-a{color:var(--redtxt)}header a{color:var(--ink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+a{color:var(--redtxt)}header a{color:var(--ink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}.brand{white-space:nowrap}
 .brand::before{content:'';width:26px;height:26px;margin-right:8px;background:url(favicon.svg) center/contain no-repeat}
 main{padding:40px 0 64px}h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px}
 h2{font-size:21px;margin:36px 0 8px}.lead{color:var(--mute)}li{margin:6px 0}
@@ -34,9 +34,10 @@ footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-
 
 <h2>Що сайт не робить</h2>
 <ul>
- <li>Не має форм і не просить імені, телефону чи пошти.</li>
+ <li>Не має реєстрації чи акаунтів. Ім'я та пошту просить лише <a href="#form">форма «Написати фонду»</a>, і лише коли ви самі її заповнюєте.</li>
  <li>Не ставить cookies і не має реклами чи лічильників відвідувань.</li>
- <li>Не завантажує шрифтів чи скриптів зі сторонніх сайтів: усе лежить на самому сайті.</li>
+ <li>Не завантажує шрифтів чи скриптів зі сторонніх сайтів: усе лежить на самому сайті. Єдиний виняток — перевірка «я не робот» Cloudflare Turnstile, яка вантажиться лише тоді, коли ви починаєте заповнювати форму або відкриваєте помічника.</li>
+ <li>Кнопки «Поділитися» під новинами — звичайні посилання. Telegram, Facebook чи Viber дізнаються про ваш візит, лише якщо ви натиснете таку кнопку.</li>
 </ul>
 
 <h2>Хостинг</h2>
@@ -71,7 +72,7 @@ footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-
 
 <h2>Питання</h2>
 <p>Благодійна організація «Фонд Карпінських», вул. Коновальця, 3, Стрий, 82400. Пошта: <a href="mailto:karpinskyy.fund@gmail.com">karpinskyy.fund@gmail.com</a>, телефон: <a href="tel:+380504066554">+38 050 406 65 54</a>.</p>
-<p class="lead">Оновлено 10 грудня 2026 року.</p>
+<p class="lead">Оновлено 16 грудня 2026 року.</p>
 </div></main>
 <footer><div class="w">© Благодійна організація «Фонд Карпінських», Стрий · <a href="./">На головну</a></div></footer>
 </body>

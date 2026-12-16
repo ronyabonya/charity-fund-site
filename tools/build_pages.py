@@ -84,7 +84,7 @@ CSS = """@font-face{font-family:Inter;font-weight:400 800;font-display:swap;src:
 .w{max-width:820px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-left,0px))}
 header{border-bottom:1px solid var(--line)}header .w{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px}
 a{color:var(--redtxt)}header a{color:var(--ink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
-.brand::before{content:'';width:26px;height:26px;margin-right:8px;background:url(../favicon.svg) center/contain no-repeat}
+.brand{white-space:nowrap}.brand::before{content:'';width:26px;height:26px;margin-right:8px;background:url(../favicon.svg) center/contain no-repeat}
 main{padding:40px 0 64px}.tag{color:var(--redtxt);font-size:14px;font-weight:600}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.03em;margin:8px 0 20px}
 h2{font-size:22px;margin:40px 0 14px}.hero{width:100%;border-radius:20px;margin:8px 0 28px;aspect-ratio:3/2;object-fit:cover;background:var(--alt)}
@@ -93,7 +93,7 @@ h2{font-size:22px;margin:40px 0 14px}.hero{width:100%;border-radius:20px;margin:
 ul.l{padding-left:20px}ul.l li{margin:6px 0}
 .back{display:inline-flex;align-items:center;min-height:44px;margin-top:36px;padding:0 20px;border-radius:999px;background:#d7192d;color:#fff;text-decoration:none;font-weight:600}
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:36px}.share b{width:100%;font-size:15px}
-.share a,.share button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.share a:hover,.share button:hover{background:var(--alt)}
+.share a,.share button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.share a:hover,.share button:hover{background:var(--alt)}.copyurl{flex:1 1 260px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
 footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-block:24px}footer a{color:inherit}:root[data-theme=dark]{color-scheme:dark}.theme{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:auto}.theme:hover{background:var(--alt)}.theme .sun,[data-theme=dark] .theme .moon{display:none}[data-theme=dark] .theme .sun{display:block}"""
 
 def doc(path, title, desc, image, body, og=None, published=None):
@@ -126,7 +126,7 @@ def doc(path, title, desc, image, body, og=None, published=None):
 <meta property="og:image" content="{esc(img_url)}">{size}
 <meta property="og:image:alt" content="{esc(title)}">{extra}
 <meta name="twitter:card" content="summary_large_image">
-<script src="../theme.js?v=1"></script>{'<script src="../share.js?v=1" defer></script>' if 'data-copy' in body else ''}
+<script src="../theme.js?v=1"></script>{'<script src="../share.js?v=2" defer></script>' if 'data-copy' in body else ''}
 <style>{CSS}</style>
 </head>
 <body>

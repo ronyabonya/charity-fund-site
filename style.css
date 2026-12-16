@@ -346,6 +346,17 @@ footer a:hover{color:var(--ink)}
  .thumbs{grid-template-columns:repeat(3,1fr);gap:6px}
  .thumbs button{border-radius:8px}
 }
+/* narrow phones: logo, theme, «Підтримати» and menu fit in one row without overlapping */
+@media(max-width:520px){
+ .nav .w{gap:4px}
+ .brand{gap:7px;font-size:14px;overflow:hidden;padding-right:6px}
+ .brand img{width:22px;height:22px}
+ .nav .theme{width:36px;height:36px}
+ .nav .pill{padding:0 11px;font-size:13px}
+ .burger{width:40px}
+}
+@media(max-width:400px){.nav .w{gap:2px}.brand{padding-right:4px}.nav .pill{padding:0 9px}.nav .theme{width:34px;height:34px}.burger{width:38px}}
+@media(max-width:380px){.nav .w{padding-inline:max(16px,env(safe-area-inset-left,0px))}}
 @media(max-width:370px){.nav .pill{display:none}}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
