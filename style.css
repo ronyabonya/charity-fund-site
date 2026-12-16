@@ -475,3 +475,6 @@ body,.nav,footer,.post,.rep,.way,.donate,.jform,.steps li,.band{transition:backg
 .nx div span{color:var(--mute);font-size:14px}
 .nx em{flex:none;font-style:normal;font-weight:600;color:var(--redtxt);white-space:nowrap}
 @media (max-width:600px){.nx{flex-wrap:wrap;gap:14px}.nx em{width:100%;padding-left:82px}}
+
+/* KF-055: lists in the HTML are links */
+a.post{color:var(--ink)}

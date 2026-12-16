@@ -122,6 +122,13 @@ for n in KF['news']:
     if not os.path.exists(f"news/{n.get('u')}.html"):
         issues.append(f'no page for news "{n["t"]}": run python tools/build_pages.py')
 
+# KF-055: news, projects and gallery lists are in the HTML, not only drawn by app.js
+for page, pat, want in [('news.html', r'<a class="post[^"]*" href="news/', NN),
+                        ('projects.html', r'<a class="tile[^"]*" href="projects/', len(KF.get('pu', []))),
+                        ('gallery.html', r'<a class="alb" href="img/', NA)]:
+    got = len(re.findall(pat, open(page, encoding='utf8').read()))
+    if got != want: issues.append(f'{page}: {got} items in the HTML, data.js has {want}: run python tools/build_pages.py')
+
 # backlog.json (KF-027): valid JSON, every item complete, ids unique, known priority and status
 try:
     B = json.load(open('backlog.json', encoding='utf8'))

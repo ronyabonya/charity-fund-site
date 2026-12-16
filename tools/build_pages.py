@@ -62,7 +62,7 @@ for block in re.findall(r"(?s)\{c:.*?body:\[.*?\]\}", js):
     nw = re.search(r"\bnw:(\d+)", block)
     news = re.search(r"\bnews:\[([\d,\s]*)\]", block)
     projects.append({
-        't': get('t'), 'tag': get('tag'),
+        't': get('t'), 'tag': get('tag'), 's': get('s') or '', 'c': get('c') or 'l',
         'body': [jstr(b) for b in re.findall(JS_STR, re.search(r"(?s)body:\[(.*)\]", block).group(1))],
         'al': int(al.group(1)) if al else None, 'nw': int(nw.group(1)) if nw else None,
         'news': [int(x) for x in news.group(1).split(',') if x.strip()] if news else [],
@@ -168,6 +168,43 @@ for rel, content in pages.items():
 data['pu'] = pslugs
 data_path.write_text('window.KF=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n',
                      encoding='utf8', newline='\n')
+
+# KF-055: the lists on news.html, projects.html and gallery.html are in the HTML itself,
+# so people and robots without JavaScript see them; app.js redraws them with filters.
+def put(page, name, inner):
+    f = root / page
+    t = f.read_text(encoding='utf8')
+    pat = re.compile(r'(<!-- build:%s -->).*?(<!-- /build:%s -->)' % (name, name), re.S)
+    if not pat.search(t):
+        raise SystemExit(f'{page}: no <!-- build:{name} --> markers')
+    f.write_text(pat.sub(lambda m: m.group(1) + inner + m.group(2), t), encoding='utf8', newline='\n')
+
+def when(d):
+    return f' · <time datetime="{esc(d)}">{esc(fmt_date(d))}</time>' if d else ''
+
+def pic(path, cls='ph'):
+    return f'<img class="{cls}" src="img/{esc(path)}" alt="" loading="lazy" decoding="async">'
+
+cards = []
+for k, n in enumerate(NEWS):
+    im = f'<span class="img">{pic(n["i"][0])}</span>' if n['i'] else ''
+    tag = f'<span class="tag">{esc(n["g"])}{when(n.get("d"))}</span><h3>{esc(n["t"])}</h3><p>{esc(lede(n["s"]))}</p><span class="more">Читати</span>'
+    cards.append(f'<a class="post lead" href="news/{n["u"]}.html">{im}<span class="tx">{tag}</span></a>' if k == 0
+                 else f'<a class="post" href="news/{n["u"]}.html">{im}{tag}</a>')
+put('news.html', 'news', ''.join(cards))
+
+tiles = []
+for p_, slug in zip(projects, pslugs):
+    a = ALBUMS[p_['al']] if p_['al'] is not None and p_['al'] < len(ALBUMS) else None
+    cv = a['p'][0][0] if a else (NEWS[p_['nw']]['i'][0] if p_['nw'] is not None and NEWS[p_['nw']]['i'] else '')
+    bg = f'<span class="bgi">{pic(cv)}</span>' if cv else ''
+    tiles.append(f'<a class="tile {esc(p_["c"])}{" pic" if cv else ""}" href="projects/{slug}.html">{bg}<small>{esc(p_["tag"])}</small>'
+                 f'<h3>{esc(p_["t"])}</h3><p>{esc(p_["s"])}</p><span class="go">Детальніше ›</span></a>')
+put('projects.html', 'projects', ''.join(tiles))
+
+albs = [f'<a class="alb" href="img/{esc(a["p"][0][1])}">{pic(a["p"][0][0])}<b>{esc(a["t"])}</b>'
+        f'<span>{esc(fmt_date(a["d"]))} · {len(a["p"])} фото</span></a>' for a in ALBUMS]
+put('gallery.html', 'albums', ''.join(albs))
 
 MAIN_PAGES = ['about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html']
 urls = [SITE] + [SITE + f for f in MAIN_PAGES] + [SITE + rel for rel in pages]
