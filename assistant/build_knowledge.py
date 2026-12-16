@@ -23,7 +23,7 @@ def text(fragment):
 out = ['# Сайт Фонду Карпінських (Стрий): усе, що на ньому є', '']
 
 for sid, name in [('hero', 'Головний екран'), ('mission', 'Місія'), ('about', 'Про нас'),
-                  ('scholarship', 'Програма «Моя перша стипендія»'), ('reports', 'Звіти'),
+                  ('scholarship', 'Програма «Моя перша стипендія»'), ('reviews', 'Відгуки стипендіатів'), ('reports', 'Звіти'),
                   ('join', 'Як долучитися'), ('contacts', 'Контакти')]:
     m = re.search(r'(?is)<section[^>]*id="%s".*?</section>' % sid, page)
     if m:
@@ -42,6 +42,13 @@ out.append('')
 out.append('## Новини (кожна відкривається за адресою #news-N; від новіших до старіших)')
 for i, n in enumerate(data['news']):
     out.append('### #news-%d · %s · тема: %s · дата: %s\n%s' % (i, n['t'], n.get('g', ''), n.get('d', 'невідома'), n.get('s', '')))
+out.append('')
+
+out.append('## Календар подій фонду (сторінка events.html)')
+for e in data.get('events', []):
+    out.append('- %s%s · %s · %s · для кого: %s. %s' % (e['d'], ', ' + e['time'] if e.get('time') else '', e['title'], e.get('place', ''), e.get('audience', ''), e.get('text', '')))
+for x in data.get('periods', []):
+    out.append('- з %s до %s: %s' % (x['d'], x.get('end', x['d']), x['title']))
 out.append('')
 
 out.append('## Фотоальбоми галереї (кожен відкривається за адресою #album-N)')

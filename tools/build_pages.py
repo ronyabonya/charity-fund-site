@@ -227,6 +227,12 @@ albs = [f'<a class="alb" href="img/{esc(a["p"][0][1])}">{pic(a["p"][0][0])}<b>{e
         f'<span>{esc(fmt_date(a["d"]))} · {len(a["p"])} фото</span></a>' for a in ALBUMS]
 put('gallery.html', 'albums', ''.join(albs))
 
+# scholars' reviews on the home page (KF-042): texts exactly as the fund sent them
+revs = [f'<figure class="rv"><figcaption><img src="img/{esc(r["ph"])}" alt="{esc(r["n"])}" width="64" height="64" loading="lazy" decoding="async">'
+        f'<span><b>{esc(r["n"])}</b><small>{esc(r["r"])}</small></span></figcaption>'
+        f'<blockquote>{"".join(f"<p>{esc(t)}</p>" for t in r["t"])}</blockquote></figure>' for r in data.get('reviews', [])]
+put('index.html', 'reviews', ''.join(revs))
+
 MAIN_PAGES = ['about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html']
 urls = [SITE] + [SITE + f for f in MAIN_PAGES] + [SITE + rel for rel in pages]
 (root / 'sitemap.xml').write_text(

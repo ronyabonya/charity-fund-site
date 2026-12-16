@@ -105,6 +105,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .arrows button:hover{background:var(--line)}
 .rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(80vw,340px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:40px max(22px,calc((100vw - 1120px)/2 + 22px)) 24px;scrollbar-width:none;scroll-padding-inline:max(22px,calc((100vw - 1120px)/2 + 22px))}
 .rail::-webkit-scrollbar{display:none}
+/* reviews of scholars (KF-042) */
+.reviews .rail{grid-auto-columns:min(86vw,420px);padding-bottom:8px}
+.rv{scroll-snap-align:start;margin:0;background:var(--alt);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px}
+.rv figcaption{display:flex;align-items:center;gap:14px}
+.rv img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.rv figcaption span{display:grid;gap:2px}
+.rv b{font-size:17px;line-height:1.3}
+.rv small{font-size:14px;color:var(--mute)}
+.rv blockquote{margin:0;display:grid;gap:12px;font-size:16px;line-height:1.6}
+.rv blockquote p{margin:0}
+.rv blockquote::before{content:'“';display:block;height:26px;font-size:60px;line-height:1;font-weight:700;color:var(--red)}
 .tile{scroll-snap-align:start;border-radius:24px;padding:30px;min-height:420px;display:flex;flex-direction:column;gap:12px;text-decoration:none;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .tile:hover{transform:scale(1.015)}
 .tile small{font-size:13px;font-weight:600;opacity:.8}
@@ -448,6 +459,16 @@ body,.nav,footer,.post,.rep,.way,.donate,.jform,.steps li,.band{transition:backg
 .cal-i div span{font-size:14px;color:var(--mute)}
 .cal-i em{justify-self:start;margin-bottom:2px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:3px 9px;border-radius:999px}
 .cal-empty{color:var(--mute)}
+.cal-i div p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}
+.cal-i div small{font-size:13px;color:var(--mute)}
+.cal-i{align-items:flex-start}.cal-i i{margin-top:14px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 10px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.cal-wd{font-size:11px;color:var(--mute);padding-bottom:2px}
+.cal-d{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;color:var(--ink)}
+.cal-d.on{background:rgba(215,25,45,var(--o,.2));cursor:help}
+.cal-d.ev{position:relative;background:var(--red);color:#fff;font-weight:700;box-shadow:0 0 0 2px var(--card)}
+.cal-per{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--mute)}
+.cal-per i{width:28px;height:12px;border-radius:4px;flex:none;background:linear-gradient(90deg,rgba(215,25,45,.35),rgba(215,25,45,.05))}
 .cal-note{margin-top:28px;color:var(--mute);font-size:15px;max-width:46em}
 .cal-note a,.sub a{color:var(--redtxt)}
 
