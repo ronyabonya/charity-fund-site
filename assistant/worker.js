@@ -127,12 +127,7 @@ function cleanMessages(input) {
 // Before the site's release it is a test inbox; at release set it to the fund's address.
 // Visitors are always told to write to FUND_EMAIL if sending fails.
 const FUND_EMAIL = 'karpinskyy.fund@gmail.com';
-// FORM_TO may be an email address or, better (KF-063), the random alias FormSubmit gives after
-// activation: then the inbox address is not visible in the browser when the message is relayed.
-const formTo = env => {
-  const t = String(env.FORM_TO || '').trim();
-  return /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(t) || /^[A-Za-z0-9]{8,64}$/.test(t) ? t : FUND_EMAIL;
-};
+/* KF-063: FORM_TO is an email address or the random alias FormSubmit gives after activation (hides the inbox). */ const formTo = env => { const t = String(env.FORM_TO || '').trim(); return /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(t) || /^[A-Za-z0-9]{8,64}$/.test(t) ? t : FUND_EMAIL; };
 const FORM_MAX_BODY = 8000;
 const FORM_LIMIT = 3;                    // sends per IP
 const FORM_WINDOW_S = 10 * 60;           // per 10 minutes
