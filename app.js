@@ -322,7 +322,7 @@ if(jf){
   let bad=null;
   for(const k of Object.keys(msgs)){const el=jf.elements[k];el.value=el.value.trim();const v=el.checkValidity();el.setAttribute('aria-invalid',v?'false':'true');if(!v&&!bad)bad=k}
   if(bad){say(msgs[bad],'err');jf.elements[bad].focus();return}
-  loadTs();btn.disabled=true;say('Надсилаю…');
+  loadTs();btn.disabled=true;btn.textContent='Надсилаємо…';say('Надсилаємо… Це може тривати до хвилини, не закривайте сторінку.');
   try{
    const tok=await token();
    const r=await fetch(URL_FORM,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:jf.elements.name.value,email:jf.elements.email.value,topic:jf.elements.topic.value,message:jf.elements.message.value,website:jf.elements.website.value,token:tok})});
@@ -338,7 +338,7 @@ if(jf){
    }
    jf.reset();say('Дякуємо! Повідомлення надіслано, ми відповімо на вашу пошту.','ok');
   }catch(err){say(err.message,'err')}
-  finally{btn.disabled=false;tsTok='';if(tsId!==null)try{turnstile.reset(tsId)}catch(_){}}
+  finally{btn.disabled=false;btn.textContent='Надіслати';tsTok='';if(tsId!==null)try{turnstile.reset(tsId)}catch(_){}}
  });
 }
 
