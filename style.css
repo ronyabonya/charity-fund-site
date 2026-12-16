@@ -460,3 +460,18 @@ body,.nav,footer,.post,.rep,.way,.donate,.jform,.steps li,.band{transition:backg
 .pg:disabled{opacity:.35;cursor:default}
 .pg:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .bar[hidden]{display:none}
+
+/* home page: next event strip */
+.nextev{padding-block:28px 0}
+.nx{display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:22px;background:var(--card);box-shadow:0 0 0 1px var(--line) inset;color:inherit;text-decoration:none;transition:box-shadow .3s,transform .3s}
+.nx:hover{box-shadow:0 0 0 2px var(--red) inset;transform:translateY(-2px)}
+.nx:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.nx time{flex:none;width:64px;display:grid;justify-items:center;line-height:1.05;padding:10px 0;border-radius:16px;background:var(--red);color:#fff}
+.nx time b{font-size:28px;font-variant-numeric:tabular-nums}
+.nx time span{font-size:12px}
+.nx div{display:grid;gap:2px;flex:1;min-width:0}
+.nx small{color:var(--redtxt);font-weight:600;font-size:14px}
+.nx strong{font-size:clamp(17px,2vw,21px);line-height:1.3}
+.nx div span{color:var(--mute);font-size:14px}
+.nx em{flex:none;font-style:normal;font-weight:600;color:var(--redtxt);white-space:nowrap}
+@media (max-width:600px){.nx{flex-wrap:wrap;gap:14px}.nx em{width:100%;padding-left:82px}}

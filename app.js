@@ -104,6 +104,18 @@ if($('cal')){
  }
 }
 
+// home page: the next fund event from the calendar (hidden when there is none)
+if($('nextev')){
+ const MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+ const today=new Date();today.setHours(0,0,0,0);
+ const ev=(KF.events||[]).map(e=>({e,d:new Date(e.d+'T00:00:00')})).filter(x=>x.d>=today).sort((a,b)=>a.d-b.d)[0];
+ if(ev){
+  const days=Math.round((ev.d-today)/864e5),when=days===0?'Сьогодні':days===1?'Завтра':`Через ${days} дн.`;
+  $('nextevLink').innerHTML=`<time datetime="${esc(ev.e.d)}"><b>${ev.d.getDate()}</b><span>${MG[ev.d.getMonth()]}</span></time><div><small>Найближча подія · ${when}</small><strong>${esc(ev.e.title)}</strong>${ev.e.place?`<span>${esc(ev.e.place)}</span>`:''}</div><em>Календар <span aria-hidden="true">→</span></em>`;
+  $('nextev').hidden=false;
+ }
+}
+
 // albums
 if($('albums')){
 let albShown=8;
