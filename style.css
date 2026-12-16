@@ -462,13 +462,6 @@ body,.nav,footer,.post,.rep,.way,.donate,.jform,.steps li,.band{transition:backg
 .cal-i div p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}
 .cal-i div small{font-size:13px;color:var(--mute)}
 .cal-i{align-items:flex-start}.cal-i i{margin-top:14px}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 10px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
-.cal-wd{font-size:11px;color:var(--mute);padding-bottom:2px}
-.cal-d{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;color:var(--ink)}
-.cal-d.on{background:rgba(215,25,45,var(--o,.2));cursor:help}
-.cal-d.ev{position:relative;background:var(--red);color:#fff;font-weight:700;box-shadow:0 0 0 2px var(--card)}
-.cal-per{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;color:var(--mute)}
-.cal-per i{width:28px;height:12px;border-radius:4px;flex:none;background:linear-gradient(90deg,rgba(215,25,45,.35),rgba(215,25,45,.05))}
 .cal-note{margin-top:28px;color:var(--mute);font-size:15px;max-width:46em}
 .cal-note a,.sub a{color:var(--redtxt)}
 

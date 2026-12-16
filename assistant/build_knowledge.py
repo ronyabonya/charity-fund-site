@@ -47,8 +47,6 @@ out.append('')
 out.append('## Календар подій фонду (сторінка events.html)')
 for e in data.get('events', []):
     out.append('- %s%s · %s · %s · для кого: %s. %s' % (e['d'], ', ' + e['time'] if e.get('time') else '', e['title'], e.get('place', ''), e.get('audience', ''), e.get('text', '')))
-for x in data.get('periods', []):
-    out.append('- з %s до %s: %s' % (x['d'], x.get('end', x['d']), x['title']))
 out.append('')
 
 out.append('## Фотоальбоми галереї (кожен відкривається за адресою #album-N)')

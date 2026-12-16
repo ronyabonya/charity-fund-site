@@ -96,21 +96,12 @@ if($('cal')){
    ?`<strong>${esc(it.b.n)} святкує день народження</strong><span>Команда фонду</span>`
    :`<strong>${it.e.link?`<a href="${esc(it.e.link)}">${esc(it.e.title)}</a>`:esc(it.e.title)}</strong><span>${esc([it.e.time,it.e.place].filter(Boolean).join(' · '))}</span>${it.e.text?`<p>${esc(it.e.text)}</p>`:''}${it.e.audience?`<small>Для кого: ${esc(it.e.audience)}</small>`:''}`;
   return `<li class="cal-i ${it.b?'bday':'event'}"><time datetime="${iso(d)}"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}</span></time><i aria-hidden="true">${it.b?'🎂':'★'}</i><div>${badge}${body}</div></li>`};
- // periods (e.g. a month-long application window): a month grid with shaded days, brightest on the first day
- const PER=(KF.periods||[]).map(p=>({p,a:new Date(p.d+'T00:00:00'),b:new Date((p.end||p.d)+'T00:00:00')})).filter(x=>x.b>=today);
- const evDays=new Set((KF.events||[]).map(e=>e.d));
- const grid=(y,m)=>{const ps=PER.filter(x=>x.a<=new Date(y,m+1,0)&&x.b>=new Date(y,m,1));if(!ps.length)return'';
-  const n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;let cells='<span class="cal-wd">Пн</span><span class="cal-wd">Вт</span><span class="cal-wd">Ср</span><span class="cal-wd">Чт</span><span class="cal-wd">Пт</span><span class="cal-wd">Сб</span><span class="cal-wd">Нд</span>'+'<span></span>'.repeat(lead);
-  for(let k=1;k<=n;k++){const d=new Date(y,m,k),x=ps.find(q=>d>=q.a&&d<=q.b),ev=evDays.has(iso(d));
-   let st='',ti='';if(x){const len=Math.round((x.b-x.a)/864e5),i=Math.round((d-x.a)/864e5);st=` style="--o:${(.35-(len?i*.30/len:0)).toFixed(3)}"`;ti=x.p.title}
-   cells+=`<span class="cal-d${x?' on':''}${ev?' ev':''}"${st}${ti?` title="${esc(ti)}"`:''}>${k}</span>`}
-  return `<div class="cal-grid" role="img" aria-label="${esc(ps.map(x=>x.p.title).join('; '))}">${cells}</div>${ps.map(x=>`<p class="cal-per"><i aria-hidden="true"></i>${esc(x.p.title)}</p>`).join('')}`};
  if(!items.length)$('cal').innerHTML='<p class="cal-empty">Найближчих подій поки немає.</p>';
  else{
   const groups=new Map();
   for(const it of items){const k=it.d.getFullYear()*12+it.d.getMonth();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
   let n=0;
-  $('cal').innerHTML=[...groups.values()].map(g=>`<section class="cal-m"><h2>${MN[g[0].d.getMonth()]} <small>${g[0].d.getFullYear()}</small></h2>${grid(g[0].d.getFullYear(),g[0].d.getMonth())}<ul>${g.map(it=>row(it,n++===0)).join('')}</ul></section>`).join('');
+  $('cal').innerHTML=[...groups.values()].map(g=>`<section class="cal-m"><h2>${MN[g[0].d.getMonth()]} <small>${g[0].d.getFullYear()}</small></h2><ul>${g.map(it=>row(it,n++===0)).join('')}</ul></section>`).join('');
   stagger($('cal'));
  }
 }
