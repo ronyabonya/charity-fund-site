@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fond Karpinskykh//Site//UK
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-17-ii-festyval-publichnykh-predstavlen-proiektiv-z-sh@ronyabo
+ nya.github.io
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/Kyiv:20261217T160000
+DTEND;TZID=Europe/Kyiv:20261217T180000
+SUMMARY:ІІ Фестиваль публічних представлен
+ ь проєктів з ШІ
+DESCRIPTION:Стипендіати курсу зі штучного ін
+ телекту представляють власні проєкти\, 
+ над якими працювали весь курс. Це їхні і
+ деї\, сміливість і перший досвід презент
+ увати свою роботу перед журі та гостями.
+  До речі\, сайт\, який ви зараз гортаєте\, 
+ теж створено на цьому курсі. Його автор\,
+  стипендіат Тадей Лоїк\, представить сві
+ й проєкт саме на цьому фестивалі. Для ко
+ го: Стипендіати курсу з ШІ\, гості https://rony
+ abonya.github.io/charity-fund-site/events.html
+URL:https://ronyabonya.github.io/charity-fund-site/events.html
+LOCATION:Готель «Золото Карпат»\, івент-хол\,
+  Стрий
+END:VEVENT
+END:VCALENDAR

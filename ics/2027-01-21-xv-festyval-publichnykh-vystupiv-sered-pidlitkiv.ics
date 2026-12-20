@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fond Karpinskykh//Site//UK
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-01-21-xv-festyval-publichnykh-vystupiv-sered-pidlitkiv@ronyabony
+ a.github.io
+DTSTAMP:20270121T000000Z
+DTSTART;TZID=Europe/Kyiv:20270121T160000
+DTEND;TZID=Europe/Kyiv:20270121T180000
+SUMMARY:XV Фестиваль публічних виступів сер
+ ед підлітків
+DESCRIPTION:Стипендіати XIX набору вперше вихо
+ дять на велику сцену з власними промова
+ ми. За їхніми плечима курс з ораторськог
+ о мистецтва\, хвилювання\, підтримка тре
+ нерів і багато роботи над собою. Це вже п
+ 'ятнадцятий такий фестиваль у фонді. Для
+  кого: Стипендіати XIX набору\, гості https://r
+ onyabonya.github.io/charity-fund-site/projects/festyval-oratorskoho-myste
+ tstva.html
+URL:https://ronyabonya.github.io/charity-fund-site/projects/festyval-orat
+ orskoho-mystetstva.html
+LOCATION:Готель «Золото Карпат»\, івент-хол\,
+  Стрий
+END:VEVENT
+END:VCALENDAR

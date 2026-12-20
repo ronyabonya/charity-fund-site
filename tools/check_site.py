@@ -6,7 +6,7 @@ Exits with an error if anything is wrong (used by .github/workflows/check.yml).
 import re, json, os, sys, html, glob
 from html.parser import HTMLParser
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html']
+PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html', 'faq.html']
 TEXT = {f: open(f, encoding='utf8').read() for f in PAGES}
 page = '\n'.join(TEXT.values())
 appjs = open('app.js', encoding='utf8').read()

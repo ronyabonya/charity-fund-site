@@ -7,6 +7,7 @@
 - [Про нас](https://ronyabonya.github.io/charity-fund-site/about.html)
 - [Підсумки і звіти](https://ronyabonya.github.io/charity-fund-site/reports.html)
 - [Календар подій](https://ronyabonya.github.io/charity-fund-site/events.html)
+- [Питання і відповіді](https://ronyabonya.github.io/charity-fund-site/faq.html)
 
 ## Проєкти
 - [Моя перша стипендія](https://ronyabonya.github.io/charity-fund-site/projects/moia-persha-stypendiia.html): Програму заснували 2017 року. Вона заохочує дев'ятикласників до навчання, розвиває громадський активізм і готує до подачі на інші…

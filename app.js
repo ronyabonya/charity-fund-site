@@ -92,11 +92,11 @@ if($('cal')){
  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  // KF-066: only https:// links or pages of this site (no scheme), never javascript: and the like
  const safeLink=l=>!!l&&(/^https:\/\//.test(l)||/^[\w-]+(\/[\w.-]+)*(\.html)?(#[\w-]*)?$/.test(l));
- const row=(it,first)=>{const d=it.d,isToday=+d===+today;
-  const badge=isToday?'<em>Сьогодні</em>':first?'<em>Найближче</em>':'';
+ const row=(it,first,past)=>{const d=it.d,isToday=+d===+today;
+  const badge=past?'':isToday?'<em>Сьогодні</em>':first?'<em>Найближче</em>':'';
   const body=it.b
    ?`<strong>${esc(it.b.n)} святкує день народження</strong><span>Команда фонду</span>`
-   :`<strong>${safeLink(it.e.link)?`<a href="${esc(it.e.link)}">${esc(it.e.title)}</a>`:esc(it.e.title)}</strong><span>${esc([it.e.time,it.e.place].filter(Boolean).join(' · '))}</span>${it.e.text?`<p>${esc(it.e.text)}</p>`:''}${it.e.audience?`<small>Для кого: ${esc(it.e.audience)}</small>`:''}`;
+   :`<strong>${safeLink(it.e.link)?`<a href="${esc(it.e.link)}">${esc(it.e.title)}</a>`:esc(it.e.title)}</strong><span>${esc([it.e.time,it.e.place].filter(Boolean).join(' · '))}</span>${it.e.text?`<p>${esc(it.e.text)}</p>`:''}${it.e.audience?`<small>Для кого: ${esc(it.e.audience)}</small>`:''}${!past&&safeLink(it.e.ics)?`<a class="cal-add" href="${esc(it.e.ics)}" download>Додати в календар</a>`:''}`;
   return `<li class="cal-i ${it.b?'bday':'event'}"><time datetime="${iso(d)}"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}</span></time><i aria-hidden="true">${it.b?'🎂':'★'}</i><div>${badge}${body}</div></li>`};
  if(!items.length)$('cal').innerHTML='<p class="cal-empty">Найближчих подій поки немає.</p>';
  else{
@@ -106,6 +106,10 @@ if($('cal')){
   $('cal').innerHTML=[...groups.values()].map(g=>`<section class="cal-m"><h2>${MN[g[0].d.getMonth()]} <small>${g[0].d.getFullYear()}</small></h2><ul>${g.map(it=>row(it,n++===0)).join('')}</ul></section>`).join('');
   stagger($('cal'));
  }
+ // KF-047: past fund events of the last 12 months, hidden under a button
+ const start=new Date(today);start.setFullYear(start.getFullYear()-1);
+ const past=(KF.events||[]).map(e=>({e,d:new Date(e.d+'T00:00:00')})).filter(x=>x.d<today&&x.d>=start).sort((a,b)=>b.d-a.d);
+ if(past.length)$('cal').insertAdjacentHTML('beforeend',`<details class="cal-past"><summary>Минулі події · ${past.length}</summary><ul>${past.map(it=>row(it,false,true)).join('')}</ul></details>`);
 }
 
 // home page: the next fund event from the calendar (hidden when there is none)

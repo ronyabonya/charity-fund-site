@@ -12,7 +12,7 @@ Run after any change to data.js or to the projects in index.html
 then also:
     python assistant/build_knowledge.py
 """
-import html, json, pathlib, re
+import datetime, html, json, pathlib, re
 from urllib.parse import quote
 
 SITE = 'https://ronyabonya.github.io/charity-fund-site/'
@@ -214,6 +214,51 @@ for rel, content in pages.items():
 
 # slugs go back into data.js so the pop-ups can link to the pages
 data['pu'] = pslugs
+
+# KF-047: an .ics file per fund event ("Додати в календар"), works with Google Calendar and iPhone without keys
+def ics_text(v):
+    return v.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\n', '\\n')
+
+def ics_fold(line):
+    out, b = [], line.encode('utf8')
+    while len(b) > 73:
+        cut = 73
+        while (b[cut] & 0xC0) == 0x80:
+            cut -= 1
+        out.append(b[:cut].decode('utf8')); b = b[cut:]
+    out.append(b.decode('utf8'))
+    return '\r\n '.join(out)
+
+(root / 'ics').mkdir(exist_ok=True)
+ics_keep = set()
+for e in data.get('events', []):
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', e.get('d', '')):
+        continue
+    name = f"{e['d']}-{slugify(e['title'], set())[:50].strip('-')}.ics"
+    e['ics'] = 'ics/' + name
+    ics_keep.add(name)
+    day = e['d'].replace('-', '')
+    tm = re.findall(r'(\d{1,2})[:.](\d{2})', e.get('time', ''))
+    if tm:
+        h, m = map(int, tm[0])
+        h2, m2 = map(int, tm[1]) if len(tm) > 1 else (min(h + 2, 23), m)
+        when = [f'DTSTART;TZID=Europe/Kyiv:{day}T{h:02d}{m:02d}00', f'DTEND;TZID=Europe/Kyiv:{day}T{h2:02d}{m2:02d}00']
+    else:
+        nxt = (datetime.date.fromisoformat(e['d']) + datetime.timedelta(days=1)).strftime('%Y%m%d')
+        when = [f'DTSTART;VALUE=DATE:{day}', f'DTEND;VALUE=DATE:{nxt}']
+    link = e.get('link', '')
+    link = link if link.startswith('https://') else (SITE + link if link else SITE + 'events.html')
+    desc = ' '.join(x for x in (e.get('text', ''), ('Для кого: ' + e['audience']) if e.get('audience') else '', link) if x)
+    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fond Karpinskykh//Site//UK', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+             'BEGIN:VEVENT', f'UID:{name[:-4]}@ronyabonya.github.io', f'DTSTAMP:{day}T000000Z', *when,
+             'SUMMARY:' + ics_text(e['title']), 'DESCRIPTION:' + ics_text(desc), 'URL:' + link]
+    if e.get('place'):
+        lines.append('LOCATION:' + ics_text(e['place'] + ', Стрий'))
+    lines += ['END:VEVENT', 'END:VCALENDAR']
+    (root / 'ics' / name).write_bytes(('\r\n'.join(ics_fold(l) for l in lines) + '\r\n').encode('utf8'))
+for old in (root / 'ics').glob('*.ics'):
+    if old.name not in ics_keep:
+        old.unlink()
 data_path.write_text('window.KF=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n',
                      encoding='utf8', newline='\n')
 
@@ -275,7 +320,7 @@ urls = [SITE] + [SITE + f for f in MAIN_PAGES + EXTRA_PAGES] + [SITE + rel for r
               for u in urls) + '</urlset>\n', encoding='utf8', newline='\n')
 
 # KF-046: RSS of the news with an exact date (for Make/Zapier/Buffer, readers and the Telegram bot)
-import email.utils, datetime
+import email.utils
 dated = sorted((n for n in NEWS if full(n.get('d'))), key=lambda n: n['d'], reverse=True)[:20]
 def rfc822(d):
     y, m, dd = map(int, d.split('-'))

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fond Karpinskykh//Site//UK
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-20-zustrich-z-volodymyrom-stanchyshynym-dlia-pidlitki@ronyabo
+ nya.github.io
+DTSTAMP:20261220T000000Z
+DTSTART;TZID=Europe/Kyiv:20261220T110000
+DTEND;TZID=Europe/Kyiv:20261220T140000
+SUMMARY:Зустріч з Володимиром Станчишиним 
+ для підлітків
+DESCRIPTION:Володимир Станчишин\, психолог-пс
+ ихотерапевт і письменник\, знову приїжд
+ жає до стипендіатів фонду. Він уже багат
+ о разів зустрічався з нашими підлітками
+  та їхніми батьками\, і щоразу ці розмови
+  стають особливими. Для кого: Стипендіат
+ и\, підлітки https://ronyabonya.github.io/charity-fund-site/even
+ ts.html
+URL:https://ronyabonya.github.io/charity-fund-site/events.html
+LOCATION:Готель «Золото Карпат»\, Стрий
+END:VEVENT
+END:VCALENDAR

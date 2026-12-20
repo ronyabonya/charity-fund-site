@@ -29,7 +29,7 @@ jobs:
         run: |
           python tools/build_pages.py
           python assistant/build_knowledge.py
-          git diff --stat --exit-code -- news projects sitemap.xml rss.xml llms.txt data.js assistant/knowledge.txt || {
+          git diff --stat --exit-code -- news projects ics sitemap.xml rss.xml llms.txt data.js assistant/knowledge.txt || {
             echo "::error::Run python tools/build_pages.py and python assistant/build_knowledge.py, then commit the result."
             exit 1
           }

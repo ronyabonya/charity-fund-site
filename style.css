@@ -503,3 +503,14 @@ body,.nav,footer,.post,.rep,.way,.donate,.jform,.steps li,.band{transition:backg
 
 /* KF-055: lists in the HTML are links */
 a.post{color:var(--ink)}
+.cal-add{justify-self:start;display:inline-flex;align-items:center;min-height:36px;margin-top:8px;padding:0 14px;border-radius:999px;box-shadow:0 0 0 1px var(--line) inset;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}.cal-add:hover{background:var(--alt)}
+.cal-past{background:var(--card);border-radius:22px;padding:18px 24px;box-shadow:0 0 0 1px var(--line) inset}.cal-past summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}.cal-past ul{list-style:none;margin:0;padding:0}.cal-past .cal-i{opacity:.75}
+.faq{display:grid;gap:12px;margin-top:28px;max-width:820px}
+.faq-i{background:var(--card);border-radius:20px;padding:4px 22px;box-shadow:0 0 0 1px var(--line) inset}
+.faq-i summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.faq-i summary::-webkit-details-marker{display:none}
+.faq-i summary::after{content:'+';font-size:24px;font-weight:400;color:var(--red);flex:none}
+.faq-i[open] summary::after{content:'−'}
+.faq-i h2{font-size:18px;letter-spacing:-.01em;margin:0}
+.faq-i p{margin:0 0 16px;line-height:1.6}
+.faq-i .faq-more a{font-weight:600}
