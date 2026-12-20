@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Адмінка · Фонд Карпінських</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="./"><img src="img/logo.png" alt="" width="26" height="26">Фонд Карпінських · адмінка</a>
+ <button type="button" id="logout" class="ghost" hidden>Вийти</button>
+</header>
+
+<main>
+ <!-- sign in with a GitHub token; it never leaves this browser except to api.github.com -->
+ <section id="login" class="card">
+  <h1>Вхід</h1>
+  <p>Адмінка змінює сайт напряму через GitHub. Для входу потрібен <b>токен GitHub</b> з доступом лише до репозиторію сайту.</p>
+  <details>
+   <summary>Як отримати токен</summary>
+   <ol>
+    <li>Відкрийте GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
+    <li>Repository access: <b>Only select repositories</b> → charity-fund-site.</li>
+    <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Більше нічого не треба.</li>
+    <li>Скопіюйте токен і вставте нижче. Нікому його не пересилайте.</li>
+   </ol>
+  </details>
+  <form id="loginForm">
+   <label>Токен GitHub<input id="token" type="password" autocomplete="off" required placeholder="github_pat_…"></label>
+   <label class="row"><input id="remember" type="checkbox"> Запам'ятати на цьому пристрої</label>
+   <button type="submit">Увійти</button>
+   <p id="loginMsg" class="msg" role="status"></p>
+  </form>
+ </section>
+
+ <section id="app" hidden>
+  <nav class="tabs" role="tablist">
+   <button type="button" role="tab" data-tab="news" aria-selected="true">Новини</button>
+   <button type="button" role="tab" data-tab="events" aria-selected="false">Події</button>
+  </nav>
+
+  <div class="bar">
+   <span id="pending">Змін немає</span>
+   <button type="button" id="save" disabled>Опублікувати зміни</button>
+   <button type="button" id="discard" class="ghost" disabled>Скасувати</button>
+  </div>
+  <p id="saveMsg" class="msg" role="status"></p>
+
+  <div id="tab-news">
+   <button type="button" id="addNews" class="add">+ Додати новину</button>
+   <ul id="newsList" class="list"></ul>
+  </div>
+  <div id="tab-events" hidden>
+   <button type="button" id="addEvent" class="add">+ Додати подію</button>
+   <ul id="eventList" class="list"></ul>
+  </div>
+ </section>
+</main>
+
+<dialog id="newsDlg">
+ <form method="dialog" id="newsForm">
+  <h2>Новина</h2>
+  <label>Заголовок<input name="t" required maxlength="140"></label>
+  <div class="two">
+   <label>Рубрика<input name="g" required list="tags" maxlength="40"></label>
+   <label>Дата<input name="d" type="date"></label>
+  </div>
+  <datalist id="tags"></datalist>
+  <label>Текст<textarea name="s" required rows="8"></textarea></label>
+  <fieldset>
+   <legend>Фото <small>(перше фото стане обкладинкою)</small></legend>
+   <div id="photos" class="photos"></div>
+   <label class="file">+ Додати фото<input id="photoInput" type="file" accept="image/*" multiple></label>
+  </fieldset>
+  <div class="actions">
+   <button type="submit" value="ok">Готово</button>
+   <button type="submit" value="cancel" class="ghost" formnovalidate>Скасувати</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="eventDlg">
+ <form method="dialog" id="eventForm">
+  <h2>Подія</h2>
+  <label>Назва<input name="title" required maxlength="140"></label>
+  <div class="two">
+   <label>Дата<input name="d" type="date" required></label>
+   <label>Час<input name="time" placeholder="16:00 або 11:00–14:00" maxlength="40"></label>
+  </div>
+  <label>Місце<input name="place" maxlength="120"></label>
+  <label>Для кого<input name="audience" maxlength="120"></label>
+  <label>Опис<textarea name="text" rows="5"></textarea></label>
+  <label>Посилання <small>(https://… або сторінка сайту, наприклад join.html)</small><input name="link" maxlength="300"></label>
+  <div class="actions">
+   <button type="submit" value="ok">Готово</button>
+   <button type="submit" value="cancel" class="ghost" formnovalidate>Скасувати</button>
+  </div>
+ </form>
+</dialog>
+
+<script src="admin.js?v=1"></script>
+</body>
+</html>

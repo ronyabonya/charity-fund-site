@@ -1,0 +1,55 @@
+# KF-023: after a change from the admin panel (commit "Адмінка: …") rebuilds what
+# tools/*.py would rebuild by hand: news pages, social previews, sitemap, RSS,
+# llms.txt, assistant knowledge, script versions, backlog log and CHANGELOG.
+name: Rebuild after admin panel
+
+on:
+  push:
+    branches: [main]
+    paths: [data.js]
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: admin-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: startsWith(github.event.head_commit.message, 'Адмінка:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - run: pip install pillow
+
+      - name: Rebuild
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          python tools/make_og.py
+          python tools/build_pages.py
+          python assistant/build_knowledge.py
+          python tools/admin_after.py "$MSG"
+          python tools/check_site.py
+
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m 'Адмінка: перебудова сторінок'
+          git push
+          # pushes made with the workflow token don't start a Pages build by themselves
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

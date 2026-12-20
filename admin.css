@@ -1,0 +1,53 @@
+/* KF-023: admin panel, called only from admin.html */
+@font-face{font-family:Inter;src:url(fonts/inter-cyrillic.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--red:#d7192d;--ink:#1d1d1f;--mute:#6e6e73;--line:#e3e3e8;--bg:#fff;--alt:#f5f5f7}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--alt)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,calc((100vw - 900px)/2));background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;color:inherit;text-decoration:none}
+main{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+.card{background:var(--bg);border-radius:20px;padding:24px;box-shadow:0 0 0 1px var(--line) inset}
+h1{margin:0 0 8px;font-size:28px}h2{margin:0 0 16px;font-size:22px}
+label{display:grid;gap:6px;margin:14px 0;font-weight:600;font-size:15px}
+label small,legend small{font-weight:400;color:var(--mute)}
+label.row{display:flex;align-items:center;gap:8px;font-weight:400}
+input,textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input[type=checkbox]{width:auto}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 1px var(--line) inset}
+button.small{min-height:36px;padding:0 14px;font-size:14px}
+button.danger{background:transparent;color:#b3001b;box-shadow:0 0 0 1px #f0c2c8 inset}
+details{margin:12px 0;color:var(--mute)}summary{cursor:pointer;color:var(--ink);font-weight:600}
+.msg{min-height:1.5em;color:var(--mute)}.msg.err{color:#b3001b}.msg.ok{color:#1a7f37}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line) inset}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;margin:0 -16px;background:var(--alt)}
+.bar span{flex:1 1 200px;color:var(--mute)}
+.add{margin:8px 0 12px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{display:flex;align-items:center;gap:14px;padding:12px;background:var(--bg);border-radius:16px;box-shadow:0 0 0 1px var(--line) inset}
+.list li.changed{box-shadow:0 0 0 2px var(--red) inset}
+.list img{width:72px;height:54px;object-fit:cover;border-radius:10px;flex:none;background:var(--alt)}
+.list .tx{flex:1;min-width:0;display:grid}
+.list b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list small{color:var(--mute)}
+.list .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:22px;padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label{margin:0}
+fieldset{border:1px solid var(--line);border-radius:14px;margin:14px 0;padding:12px}
+legend{font-weight:600;font-size:15px;padding:0 6px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.photos figure{position:relative;margin:0}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.photos figure:first-child::after{content:'Обкладинка';position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:2px 8px;border-radius:999px}
+.photos .pb{position:absolute;right:4px;bottom:4px;display:flex;gap:4px}
+.photos .pb button{min-height:30px;width:30px;padding:0;background:rgba(0,0,0,.65)}
+.file{display:inline-flex;margin:10px 0 0;padding:10px 16px;border-radius:999px;box-shadow:0 0 0 1px var(--line) inset;cursor:pointer;font-weight:600}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:3px solid var(--red)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+@media(max-width:560px){.two{grid-template-columns:1fr}.list li{flex-wrap:wrap}.list .btns{width:100%;justify-content:flex-start}}

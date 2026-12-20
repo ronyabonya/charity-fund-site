@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   check:
+    # admin panel commits are checked by admin-build.yml after it rebuilds the pages
+    if: ${{ !startsWith(github.event.head_commit.message, 'Адмінка:') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

@@ -22,6 +22,7 @@
 
 - Новини, альбоми й проєкти живуть у `data.js`. Після їх зміни запусти `python tools/make_og.py` (прев'ю для соцмереж, потрібен Pillow), потім `python tools/build_pages.py` і `python assistant/build_knowledge.py` і закоміть результат: CI перевіряє, що вони актуальні.
 - Новини з Instagram приходять pull request'ом від GitHub Action «News from Instagram» (`tools/instagram_import.py`). Перед Merge перевір текст, рубрику й фото дітей.
+- Новини й події можна змінювати без коду на сторінці `admin.html` (токен GitHub). Її коміти починаються з «Адмінка:», а `.github/workflows/admin-build.yml` сам перебудовує сторінки, версії, беклог і CHANGELOG.
 - На сторінках діє CSP: жодних вбудованих `<script>` і `onclick`, скрипти лише окремими файлами.
 - При зміні `data.js`, `app.js`, `style.css`, `theme.js` чи `assistant/chat.js` збільш номер версії (`?v=N`) у підключенні на всіх сторінках.
 - Ключі й секрети ніколи не потрапляють у репозиторій: вони лише в налаштуваннях воркера в Cloudflare.
