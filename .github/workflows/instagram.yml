@@ -1,0 +1,69 @@
+# KF-045: once a day takes new posts of @karpinskyy.foundation from Instagram and
+# opens a pull request with them as site news. Nothing is published until someone
+# from the fund checks the text and photos and presses Merge.
+# Needs the repository secret IG_TOKEN (see tools/instagram_import.py); without it
+# the job does nothing.
+name: News from Instagram
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: instagram-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install pillow
+
+      - name: Take new posts
+        id: ig
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python tools/instagram_import.py
+
+      - name: Rebuild pages, previews and assistant knowledge
+        if: steps.ig.outputs.added
+        run: |
+          python tools/make_og.py
+          python tools/build_pages.py
+          python assistant/build_knowledge.py
+          python tools/check_site.py
+
+      - name: Open a pull request
+        if: steps.ig.outputs.added
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: instagram-news
+          commit-message: 'News from Instagram (KF-045)'
+          title: 'Нові новини з Instagram: ${{ steps.ig.outputs.titles }}'
+          body: |
+            Нові дописи з Instagram фонду стали новинами сайту.
+
+            Перед Merge перевірте:
+            - заголовок і текст (за потреби скоротіть або виправте);
+            - рубрику (поле `g`, зараз «Стипендія»);
+            - фото, особливо фото дітей (KF-001).
+          delete-branch: true
+
+      - name: Remember the last checked post
+        if: ${{ !steps.ig.outputs.added }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/instagram_state.json
+          git diff --cached --quiet || { git commit -m 'Instagram: remember the last checked post (KF-045)'; git push; }
