@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # KF-041: suggests updates of the pinned GitHub Actions once a week
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

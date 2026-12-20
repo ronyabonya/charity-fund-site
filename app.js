@@ -90,11 +90,13 @@ if($('cal')){
   let d=new Date(today.getFullYear(),m-1,dd);if(d<today)d=new Date(today.getFullYear()+1,m-1,dd);items.push({d,b})}
  items.sort((x,y)=>x.d-y.d);
  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ // KF-066: only https:// links or pages of this site (no scheme), never javascript: and the like
+ const safeLink=l=>!!l&&(/^https:\/\//.test(l)||/^[\w-]+(\/[\w.-]+)*(\.html)?(#[\w-]*)?$/.test(l));
  const row=(it,first)=>{const d=it.d,isToday=+d===+today;
   const badge=isToday?'<em>Сьогодні</em>':first?'<em>Найближче</em>':'';
   const body=it.b
    ?`<strong>${esc(it.b.n)} святкує день народження</strong><span>Команда фонду</span>`
-   :`<strong>${it.e.link?`<a href="${esc(it.e.link)}">${esc(it.e.title)}</a>`:esc(it.e.title)}</strong><span>${esc([it.e.time,it.e.place].filter(Boolean).join(' · '))}</span>${it.e.text?`<p>${esc(it.e.text)}</p>`:''}${it.e.audience?`<small>Для кого: ${esc(it.e.audience)}</small>`:''}`;
+   :`<strong>${safeLink(it.e.link)?`<a href="${esc(it.e.link)}">${esc(it.e.title)}</a>`:esc(it.e.title)}</strong><span>${esc([it.e.time,it.e.place].filter(Boolean).join(' · '))}</span>${it.e.text?`<p>${esc(it.e.text)}</p>`:''}${it.e.audience?`<small>Для кого: ${esc(it.e.audience)}</small>`:''}`;
   return `<li class="cal-i ${it.b?'bday':'event'}"><time datetime="${iso(d)}"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}</span></time><i aria-hidden="true">${it.b?'🎂':'★'}</i><div>${badge}${body}</div></li>`};
  if(!items.length)$('cal').innerHTML='<p class="cal-empty">Найближчих подій поки немає.</p>';
  else{

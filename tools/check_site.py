@@ -88,6 +88,21 @@ for i, n in enumerate(KF['news']):
     for k in ('t', 's', 'g'):
         if not n.get(k): issues.append(f'news {i} has empty field {k}')
 if missing: issues.append(f'TOTAL missing images: {missing}')
+# KF-059: every link in llms.txt points to a file of this site
+if os.path.exists('llms.txt'):
+    for l in re.findall(r'\]\((https://ronyabonya\.github\.io/charity-fund-site/[^)]*)\)', open('llms.txt', encoding='utf8').read()):
+        f = l.split('/charity-fund-site/', 1)[1] or 'index.html'
+        if not os.path.exists(f):
+            issues.append(f'llms.txt links to a missing page: {l}')
+# KF-066: event links are https:// or an existing page of this site
+for e in KF.get('events', []):
+    l = e.get('link')
+    if not l:
+        continue
+    if l.startswith('https://'):
+        continue
+    if not re.fullmatch(r'[\w-]+(/[\w.-]+)*(\.html)?(#[\w-]*)?', l) or not os.path.exists(l.split('#')[0]):
+        issues.append(f'event {e.get("d")} has a bad link: {l}')
 NA, NN = len(KF['albums']), len(KF['news'])
 for m in re.finditer(r'data-news="(\d+)"', page):
     if int(m.group(1)) >= NN: issues.append(f'data-news={m.group(1)} out of range')

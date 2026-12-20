@@ -96,7 +96,22 @@ ul.l{padding-left:20px}ul.l li{margin:6px 0}
 .share a,.share button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.share a:hover,.share button:hover{background:var(--alt)}.copyurl{flex:1 1 260px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
 footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-block:24px}footer a{color:inherit}:root[data-theme=dark]{color-scheme:dark}.theme{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:auto}.theme:hover{background:var(--alt)}.theme .sun,[data-theme=dark] .theme .moon{display:none}[data-theme=dark] .theme .sun{display:block}"""
 
-def doc(path, title, desc, image, body, og=None, published=None):
+PUBLISHER = {'@type': 'NGO', 'name': 'Благодійна організація «Фонд Карпінських»', 'url': SITE,
+             'logo': {'@type': 'ImageObject', 'url': SITE + 'img/logo.png'}}
+
+
+def ld_json(objs):
+    # KF-057: data from data.js goes through json.dumps; '</' is escaped so text can't close the tag
+    return ''.join('\n<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+                   for o in objs)
+
+
+def crumbs(*items):
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': k + 1, 'name': name, 'item': link} for k, (name, link) in enumerate(items)]}
+
+
+def doc(path, title, desc, image, body, og=None, published=None, ld=()):
     url = SITE + path
     # og: a ready 1200x630 crop from tools/make_og.py; img/og.jpg is 1200x630 too
     if og or not image:
@@ -125,7 +140,7 @@ def doc(path, title, desc, image, body, og=None, published=None):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{esc(img_url)}">{size}
 <meta property="og:image:alt" content="{esc(title)}">{extra}
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image">{ld_json(ld)}
 <script src="../theme.js?v=1"></script>{'<script src="../share.js?v=2" defer></script>' if 'data-copy' in body else ''}
 <style>{CSS}</style>
 </head>
@@ -160,8 +175,14 @@ for i, n in enumerate(NEWS):
     body = (f'<span class="tag">{esc(n["g"])}{when}</span><h1>{esc(n["t"])}</h1>{hero}<p>{esc(n["s"])}</p>{more}{share}'
             f'<a class="back" href="../news.html#news-{i}">Усі новини фонду</a>')
     og = f'og/news/{n["u"]}.jpg'
+    art = {'@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': n['t'][:110],
+           'description': lede(n['s']), 'image': [SITE + 'img/' + x for x in n['i'][:3]],
+           'publisher': PUBLISHER, 'author': PUBLISHER, 'mainEntityOfPage': url, 'inLanguage': 'uk'}
+    if n.get('d'):
+        art['datePublished'] = n['d']
+    ld = (art, crumbs(('Головна', SITE), ('Новини', SITE + 'news.html'), (n['t'], url)))
     pages[f'news/{n["u"]}.html'] = doc(f'news/{n["u"]}.html', n['t'], lede(n['s']), n['i'][0] if n['i'] else '', body,
-                                       og if (root / 'img' / og).exists() else None, n.get('d'))
+                                       og if (root / 'img' / og).exists() else None, n.get('d'), ld)
 
 for i, (p, slug) in enumerate(zip(projects, pslugs)):
     a = ALBUMS[p['al']] if p['al'] is not None and p['al'] < len(ALBUMS) else None
@@ -174,7 +195,13 @@ for i, (p, slug) in enumerate(zip(projects, pslugs)):
     gallery = f'<h2>Фото · {len(a["p"])}</h2>{photos(a["p"][:24])}' if a else ''
     body = (f'<span class="tag">{esc(p["tag"])}</span><h1>{esc(p["t"])}</h1>{hero}{text}{links}{gallery}'
             f'<a class="back" href="../projects.html#project-{i}">Усі проєкти фонду</a>')
-    pages[f'projects/{slug}.html'] = doc(f'projects/{slug}.html', p['t'], lede(' '.join(p['body'])), cover, body)
+    purl = SITE + f'projects/{slug}.html'
+    art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': p['t'], 'description': lede(' '.join(p['body'])),
+           'publisher': PUBLISHER, 'author': PUBLISHER, 'mainEntityOfPage': purl, 'inLanguage': 'uk'}
+    if cover:
+        art['image'] = SITE + 'img/' + cover
+    ld = (art, crumbs(('Головна', SITE), ('Проєкти', SITE + 'projects.html'), (p['t'], purl)))
+    pages[f'projects/{slug}.html'] = doc(f'projects/{slug}.html', p['t'], lede(' '.join(p['body'])), cover, body, ld=ld)
 
 # write pages, remove pages of deleted items
 for folder in ('news', 'projects'):
@@ -234,8 +261,62 @@ revs = [f'<figure class="rv"><figcaption><img src="img/{esc(r["ph"])}" alt="{esc
 put('index.html', 'reviews', ''.join(revs))
 
 MAIN_PAGES = ['about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html']
-urls = [SITE] + [SITE + f for f in MAIN_PAGES] + [SITE + rel for rel in pages]
+EXTRA_PAGES = [f for f in ('faq.html', 'alumni.html', 'apply.html', 'en.html') if (root / f).exists()]
+full = lambda d: d if d and re.fullmatch(r'\d{4}-\d{2}-\d{2}', d) else None
+newest = max((full(n.get('d')) for n in NEWS if full(n.get('d'))), default=None)
+# KF-057: <lastmod> only where the date is known; it must not change from build to build (CI compares)
+lastmod = {SITE: newest, SITE + 'news.html': newest}
+for n in NEWS:
+    lastmod[SITE + f'news/{n["u"]}.html'] = full(n.get('d'))
+urls = [SITE] + [SITE + f for f in MAIN_PAGES + EXTRA_PAGES] + [SITE + rel for rel in pages]
 (root / 'sitemap.xml').write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + ''.join(f'  <url><loc>{esc(u)}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf8', newline='\n')
+    + ''.join(f'  <url><loc>{esc(u)}</loc>' + (f'<lastmod>{lastmod[u]}</lastmod>' if lastmod.get(u) else '') + '</url>\n'
+              for u in urls) + '</urlset>\n', encoding='utf8', newline='\n')
+
+# KF-046: RSS of the news with an exact date (for Make/Zapier/Buffer, readers and the Telegram bot)
+import email.utils, datetime
+dated = sorted((n for n in NEWS if full(n.get('d'))), key=lambda n: n['d'], reverse=True)[:20]
+def rfc822(d):
+    y, m, dd = map(int, d.split('-'))
+    return email.utils.format_datetime(datetime.datetime(y, m, dd, 12, tzinfo=datetime.timezone.utc))
+items = ''.join(
+    f'<item><title>{esc(n["t"])}</title><link>{SITE}news/{n["u"]}.html</link><guid>{SITE}news/{n["u"]}.html</guid>'
+    f'<pubDate>{rfc822(n["d"])}</pubDate><description>{esc(lede(n["s"], 300))}</description>'
+    + (f'<enclosure url="{SITE}img/{esc(n["i"][0])}" type="image/jpeg" length="{(root / "img" / n["i"][0]).stat().st_size}"/>' if n['i'] else '')
+    + '</item>\n' for n in dated)
+(root / 'rss.xml').write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
+    f'<title>Фонд Карпінських: новини</title><link>{SITE}news.html</link>'
+    f'<atom:link href="{SITE}rss.xml" rel="self" type="application/rss+xml"/>'
+    '<description>Новини благодійного фонду Карпінських зі Стрия</description><language>uk</language>\n'
+    + items + '</channel></rss>\n', encoding='utf8', newline='\n')
+
+# KF-059: llms.txt, a short Markdown description of the site for AI assistants
+proj_lines = ''.join(f'- [{p["t"]}]({SITE}projects/{slug}.html): {lede(" ".join(p["body"]), 140)}\n' for p, slug in zip(projects, pslugs))
+news_lines = ''.join(f'- [{n["t"]}]({SITE}news/{n["u"]}.html)' + (f' ({n["d"]})' if n.get('d') else '') + '\n' for n in NEWS[:10])
+extra = ''.join(f'- [{t}]({SITE}{f})\n' for f, t in (('faq.html', 'Питання і відповіді'), ('alumni.html', 'Випускники'),
+                                                     ('apply.html', 'Заявка на стипендію'), ('en.html', 'About the foundation in English'))
+                if f in EXTRA_PAGES)
+(root / 'llms.txt').write_text(f"""# Фонд Карпінських
+
+> Благодійна організація «Фонд Карпінських» зі Стрия (Львівська область), працює з 2017 року. Головна програма «Моя перша стипендія» підтримує дев'ятикласників Стрия: навчання ораторського мистецтва, англійської, роботи зі штучним інтелектом, фестивалі публічних виступів і стипендія наприкінці курсу. Фонд також підтримує УКУ, військових, лікарні, освітні й культурні проєкти міста.
+
+## Про фонд
+- [Головна]({SITE}): місія, програма «Моя перша стипендія», найближча подія
+- [Про нас]({SITE}about.html)
+- [Підсумки і звіти]({SITE}reports.html)
+- [Календар подій]({SITE}events.html)
+{extra}
+## Проєкти
+{proj_lines}
+## Новини (останні 10)
+{news_lines}
+## Як допомогти
+- [Долучитися, реквізити для пожертв]({SITE}join.html)
+
+## Контакти
+- [Контакти]({SITE}contacts.html): karpinskyy.fund@gmail.com, Стрий
+""", encoding='utf8', newline='\n')
+
 print(len(pages), 'pages,', len(urls), 'URLs in sitemap')

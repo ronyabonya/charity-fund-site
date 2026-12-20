@@ -1,0 +1,37 @@
+# Фонд Карпінських
+
+> Благодійна організація «Фонд Карпінських» зі Стрия (Львівська область), працює з 2017 року. Головна програма «Моя перша стипендія» підтримує дев'ятикласників Стрия: навчання ораторського мистецтва, англійської, роботи зі штучним інтелектом, фестивалі публічних виступів і стипендія наприкінці курсу. Фонд також підтримує УКУ, військових, лікарні, освітні й культурні проєкти міста.
+
+## Про фонд
+- [Головна](https://ronyabonya.github.io/charity-fund-site/): місія, програма «Моя перша стипендія», найближча подія
+- [Про нас](https://ronyabonya.github.io/charity-fund-site/about.html)
+- [Підсумки і звіти](https://ronyabonya.github.io/charity-fund-site/reports.html)
+- [Календар подій](https://ronyabonya.github.io/charity-fund-site/events.html)
+
+## Проєкти
+- [Моя перша стипендія](https://ronyabonya.github.io/charity-fund-site/projects/moia-persha-stypendiia.html): Програму заснували 2017 року. Вона заохочує дев'ятикласників до навчання, розвиває громадський активізм і готує до подачі на інші…
+- [Український католицький університет](https://ronyabonya.github.io/charity-fund-site/projects/ukrainskyi-katolytskyi-universytet.html): Фонд Карпінських є меценатом Українського католицького університету. Викладачі УКУ регулярно працюють зі стипендіатами: профорієнтація з о.…
+- [Час казок](https://ronyabonya.github.io/charity-fund-site/projects/chas-kazok.html): Щороку напередодні Різдва Фонд Карпінських разом зі школою Christy Languages And Art дарує стриянам справжню казку. «Час казок» — це…
+- [Фестиваль ораторського мистецтва](https://ronyabonya.github.io/charity-fund-site/projects/festyval-oratorskoho-mystetstva.html): Говорити так, щоб тебе почули. Усі стипендіати проходять курс ораторської майстерності з психологинею Іриною Яців, директоркою школи…
+- [Духовно-патріотичний напрям](https://ronyabonya.github.io/charity-fund-site/projects/dukhovno-patriotychnyi-napriam.html): Одна з найважливіших наших місій — підтримка активної патріотичної й духовної молоді. За нею майбутнє, нова й світла історія України. Фонд…
+- [Спорт](https://ronyabonya.github.io/charity-fund-site/projects/sport.html): Для розвитку сучасного суспільства потрібен і спорт. Тому фонд охоче долучається до проєктів, пов'язаних із фізичним вихованням. Наша…
+- [Здоров'я](https://ronyabonya.github.io/charity-fund-site/projects/zdorov-ia.html): Під час пандемії фонд допоміг шести медичним закладам Стрия обладнанням і засобами захисту, а людям, які втратили роботу, — продуктовими…
+- [Освіта і мистецтво](https://ronyabonya.github.io/charity-fund-site/projects/osvita-i-mystetstvo.html): Інтелектуальні ігри Best Brain, фотоконкурси про рідне місто, власний фільм «DREAMBORD», тренінги з тайм-менеджменту та знайомство з…
+
+## Новини (останні 10)
+- [ІІ фестиваль проєктів зі штучного інтелекту](https://ronyabonya.github.io/charity-fund-site/news/ii-festyval-proiektiv-zi-shtuchnoho-intelektu.html) (2026-12-17)
+- [VII фестиваль публічних виступів англійською мовою](https://ronyabonya.github.io/charity-fund-site/news/vii-festyval-publichnykh-vystupiv-anhliiskoiu-movoiu.html) (2026-12-10)
+- [Від першої стипендії до Єля і Тюбінгена](https://ronyabonya.github.io/charity-fund-site/news/vid-pershoi-stypendii-do-ielia-i-tiubinhena.html) (2026-11-23)
+- [XIV нагородження «Моєї першої стипендії»](https://ronyabonya.github.io/charity-fund-site/news/xiv-nahorodzhennia-moiei-pershoi-stypendii.html) (2024)
+- [XIII нагородження «Моєї першої стипендії»](https://ronyabonya.github.io/charity-fund-site/news/xiii-nahorodzhennia-moiei-pershoi-stypendii.html) (2023)
+- [Сходження на Пікуй 2023](https://ronyabonya.github.io/charity-fund-site/news/skhodzhennia-na-pikui-2023.html) (2023)
+- [Зустріч з Володимиром Станчишиним](https://ronyabonya.github.io/charity-fund-site/news/zustrich-z-volodymyrom-stanchyshynym.html) (2023-08-05)
+- [Академічний сезон весна–літо 2023](https://ronyabonya.github.io/charity-fund-site/news/akademichnyi-sezon-vesna-lito-2023.html) (2023-08-02)
+- [Підсумки 2022 року](https://ronyabonya.github.io/charity-fund-site/news/pidsumky-2022-roku.html) (2022-12-28)
+- [Наші дії після 24 лютого 2022](https://ronyabonya.github.io/charity-fund-site/news/nashi-dii-pislia-24-liutoho-2022.html) (2022-11-21)
+
+## Як допомогти
+- [Долучитися, реквізити для пожертв](https://ronyabonya.github.io/charity-fund-site/join.html)
+
+## Контакти
+- [Контакти](https://ronyabonya.github.io/charity-fund-site/contacts.html): karpinskyy.fund@gmail.com, Стрий
