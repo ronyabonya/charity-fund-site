@@ -6,7 +6,7 @@ Exits with an error if anything is wrong (used by .github/workflows/check.yml).
 import re, json, os, sys, html, glob
 from html.parser import HTMLParser
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html', 'faq.html']
+PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html', 'faq.html', 'en.html']
 TEXT = {f: open(f, encoding='utf8').read() for f in PAGES}
 page = '\n'.join(TEXT.values())
 appjs = open('app.js', encoding='utf8').read()
@@ -57,7 +57,7 @@ for f in PAGES:
         if 'type' not in b: issues.append(f'{f}: button without type attribute: {b}')
     # every page shares the same menu
     menu = re.search(r'(?s)<ul class="menu" id="menu">.*?</ul>', TEXT[f])
-    if f != 'privacy.html':
+    if f not in ('privacy.html', 'en.html'):  # en.html has its own English menu
         if not menu: issues.append(f'{f}: no menu')
         elif re.sub(r' class="on" aria-current="page"', '', menu.group(0)) != re.sub(r' class="on" aria-current="page"', '', re.search(r'(?s)<ul class="menu" id="menu">.*?</ul>', TEXT['index.html']).group(0)):
             issues.append(f'{f}: menu differs from index.html')
