@@ -27,7 +27,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "NGO", "name": "Благодійна організація «Фонд Карпінських»", "alternateName": "Karpinskyy Foundation", "url": "https://ronyabonya.github.io/charity-fund-site/", "logo": "https://ronyabonya.github.io/charity-fund-site/img/apple-touch-icon.png", "image": "https://ronyabonya.github.io/charity-fund-site/img/og.jpg", "email": "karpinskyy.fund@gmail.com", "telephone": "+380504066554", "taxID": "37969188", "foundingDate": "2017", "address": {"@type": "PostalAddress", "streetAddress": "вул. Коновальця, 3", "addressLocality": "Стрий", "addressRegion": "Львівська область", "postalCode": "82400", "addressCountry": "UA"}, "sameAs": ["https://www.instagram.com/karpinskyy.foundation/", "https://www.facebook.com/karpinskyy.foundation/"]}</script>
 <link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <script src="theme.js?v=1"></script>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <a class="skip" href="#main">Перейти до змісту</a>
@@ -43,6 +43,7 @@
    <li><a href="reports.html">Підсумки</a></li>
    <li><a href="events.html">Календар</a></li>
    <li><a href="contacts.html">Контакти</a></li>
+   <li class="m-lang"><a href="en.html" hreflang="en" lang="en">English</a></li>
   </ul>
   <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="Увімкнути темну тему"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <a class="lang" href="en.html" hreflang="en" lang="en" aria-label="English version">EN</a>
@@ -137,6 +138,7 @@
     <li><b>Співбесіда</b><span>Найкращих учасників запрошують на розмову з командою фонду.</span></li>
     <li><b>Стипендія</b><span>Стипендія наприкінці курсу, безкоштовні курси й нові друзі.</span></li>
    </ol>
+   <p class="apply" id="applyBtn" hidden><a class="pill" href="events.html" rel="noopener">Подати заявку на стипендію</a></p>
    <p class="note">Нові набори відкриваються двічі на рік. Стежте за оголошеннями в <a href="https://www.instagram.com/karpinskyy.foundation/" target="_blank" rel="noopener">Instagram фонду</a> або запитайте про наступний набір на <a href="mailto:karpinskyy.fund@gmail.com?subject=%D0%9D%D0%B0%D0%B1%D1%96%D1%80%20%C2%AB%D0%9C%D0%BE%D1%8F%20%D0%BF%D0%B5%D1%80%D1%88%D0%B0%20%D1%81%D1%82%D0%B8%D0%BF%D0%B5%D0%BD%D0%B4%D1%96%D1%8F%C2%BB">karpinskyy.fund@gmail.com</a>.</p>
   </div>
  </div>
@@ -158,6 +160,18 @@
  </div>
 </section>
 
+<section class="band alt" id="partners">
+ <div class="w">
+  <p class="eyebrow">Партнери</p><h2 class="h2">Разом з нами.</h2>
+  <!-- KF-036: names only; logos and links to partners' sites after the fund confirms the list -->
+  <nav class="pages" aria-label="Партнери фонду">
+   <a href="https://ucu.edu.ua/" target="_blank" rel="noopener"><b>Український католицький університет</b><span>Фонд підтримує УКУ, а стипендіати знайомляться з університетом.</span></a>
+   <a href="projects/chas-kazok.html"><b>Школа Christy Languages And Art</b><span>Разом щороку перед Різдвом проводимо «Час казок» для стриян.</span></a>
+   <a href="projects/festyval-oratorskoho-mystetstva.html"><b>Школа лідерства «Шанс»</b><span>Ірина Яців проводить тренінги для стипендіатів і готує їх до виступів.</span></a>
+  </nav>
+  <p class="note">Хочете стати партнером чи меценатом програми? <a href="join.html#jform">Напишіть нам</a>.</p>
+ </div>
+</section>
 <section class="band" id="more">
  <div class="w">
   <p class="eyebrow">Більше про фонд</p><h2 class="h2">Куди далі.</h2>
@@ -170,7 +184,7 @@
  <div class="w">
   <span>© <span id="yr">2026</span> Благодійна організація «Фонд Карпінських»</span>
   <span>Хочете прибрати своє фото з сайту? <a href="mailto:karpinskyy.fund@gmail.com?subject=%D0%9F%D1%80%D0%B8%D0%B1%D1%80%D0%B0%D1%82%D0%B8%20%D1%84%D0%BE%D1%82%D0%BE%20%D0%B7%20%D1%81%D0%B0%D0%B9%D1%82%D1%83">Напишіть нам</a>, і ми приберемо його. <a href="privacy.html">Конфіденційність</a></span>
-  <nav><a href="about.html">Про нас</a><a href="projects.html">Проєкти</a><a href="news.html">Новини</a><a href="gallery.html">Галерея</a><a href="reports.html">Підсумки</a><a href="events.html">Календар</a><a href="contacts.html">Контакти</a><a href="faq.html">Питання</a></nav>
+  <nav><a href="about.html">Про нас</a><a href="projects.html">Проєкти</a><a href="news.html">Новини</a><a href="gallery.html">Галерея</a><a href="reports.html">Підсумки</a><a href="events.html">Календар</a><a href="contacts.html">Контакти</a><a href="alumni.html">Випускники</a><a href="faq.html">Питання</a></nav>
   <div class="fsoc">
    <a href="https://www.instagram.com/karpinskyy.foundation/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/></svg></a>
    <a href="https://www.facebook.com/karpinskyy.foundation/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg></a>
@@ -186,7 +200,7 @@
 </dialog>
 
 <script defer src="data.js?v=12"></script>
-<script defer src="app.js?v=19"></script>
+<script defer src="app.js?v=20"></script>
 <script defer src="assistant/chat.js?v=8"></script>
 </body>
 </html>

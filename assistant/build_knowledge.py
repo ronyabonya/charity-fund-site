@@ -7,7 +7,7 @@ import json, re, html, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 # the site's pages, home first; sections are found by id in any of them
-PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'faq.html']
+PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'faq.html', 'alumni.html']
 page = '\n'.join((root / f).read_text(encoding='utf8') for f in PAGES)
 appjs = (root / 'app.js').read_text(encoding='utf8')  # the projects live in the main script
 raw = (root / 'data.js').read_text(encoding='utf8').strip()
@@ -24,7 +24,7 @@ out = ['# Сайт Фонду Карпінських (Стрий): усе, що 
 
 for sid, name in [('hero', 'Головний екран'), ('mission', 'Місія'), ('about', 'Про нас'),
                   ('scholarship', 'Програма «Моя перша стипендія»'), ('reviews', 'Відгуки стипендіатів'), ('reports', 'Звіти'),
-                  ('join', 'Як долучитися'), ('contacts', 'Контакти'), ('faq', 'Питання і відповіді (сторінка faq.html)')]:
+                  ('join', 'Як долучитися'), ('contacts', 'Контакти'), ('faq', 'Питання і відповіді (сторінка faq.html)'), ('alumni', 'Випускники (сторінка alumni.html)'), ('stories', 'Історії випускників'), ('meet', 'Зустріч випускників')]:
     m = re.search(r'(?is)<section[^>]*id="%s".*?</section>' % sid, page)
     if m:
         out += ['## %s (розділ #%s)' % (name, sid), text(m.group(0)), '']

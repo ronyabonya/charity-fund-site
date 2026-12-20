@@ -112,6 +112,9 @@ if($('cal')){
  if(past.length)$('cal').insertAdjacentHTML('beforeend',`<details class="cal-past"><summary>Минулі події · ${past.length}</summary><ul>${past.map(it=>row(it,false,true)).join('')}</ul></details>`);
 }
 
+// KF-022: "Подати заявку" appears when the fund puts the application form link into data.js (KF.apply, https only)
+if($('applyBtn')&&/^https:\/\//.test(KF.apply||'')){const a=$('applyBtn').querySelector('a');a.href=KF.apply;a.target='_blank';$('applyBtn').hidden=false}
+
 // home page: the next fund event from the calendar (hidden when there is none)
 if($('nextev')){
  const MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
@@ -325,6 +328,8 @@ if(jf){
   document.head.append(sc)};
  const token=()=>tsTok?Promise.resolve(tsTok):new Promise(res=>{tsWait=res;setTimeout(()=>{if(tsWait===res){tsWait=null;res('')}},15000)});
  jf.addEventListener('focusin',loadTs,{once:true});
+ // KF-043: join.html?alumni#jform from alumni.html fills in the topic and the first line
+ if(/[?&]alumni\b/.test(location.search)&&!jf.elements.message.value){jf.elements.topic.value='Інше';jf.elements.message.value="Я випускник(ця) програми «Моя перша стипендія», набір: . Хочу на зустріч випускників і долучитися до спільноти."}
  const msgs={name:"Вкажіть ім'я.",email:'Перевірте адресу пошти.',topic:'Оберіть тему.',message:'Напишіть повідомлення, хоча б одне речення.'};
  jf.addEventListener('submit',async e=>{
   e.preventDefault();

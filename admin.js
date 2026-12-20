@@ -42,6 +42,7 @@ async function load() {
   news = KF.news.map((n, k) => ({...n, i: [...n.i], _orig: k}));
   events = (KF.events || []).map(e => ({...e}));
   uploads = new Map(); changes = [];
+  $('applyUrl').value = KF.apply || '';
   render();
 }
 
@@ -180,6 +181,13 @@ function openEvent(e, onOk) {
   };
   dlg.returnValue = ''; dlg.showModal();
 }
+$('applyUrl').addEventListener('change', e => {
+  const v = e.target.value.trim();
+  if (v && !/^https:\/\//.test(v)) { alert('Посилання має починатися з https://'); e.target.value = base.KF.apply || ''; return; }
+  changes = changes.filter(c => !c.startsWith('посилання на анкету'));
+  if (v !== (base.KF.apply || '')) changes.push('посилання на анкету набору');
+  render();
+});
 $('addEvent').addEventListener('click', () => openEvent({}, v => { events.push({...v, _dirty: true}); changes.push('нова подія «' + v.title + '»'); }));
 function editEvent(k) {
   openEvent(events[k], v => { const keep = events[k].type; events[k] = {...v, _dirty: true}; if (keep) events[k].type = keep; changes.push('змінено подію «' + v.title + '»'); });
@@ -208,7 +216,8 @@ $('save').addEventListener('click', async () => {
       say('Поки ви редагували, сайт змінився (хтось інший щось опублікував). Скопіюйте свої тексти, оновіть сторінку й внесіть зміни ще раз.', 'err');
       $('save').disabled = false; return;
     }
-    const KF = {...base.KF, news: news.map(clean), events: events.map(clean).sort((a, b) => a.d.localeCompare(b.d))};
+    const apply = $('applyUrl').value.trim();
+    const KF = {...base.KF, apply, news: news.map(clean), events: events.map(clean).sort((a, b) => a.d.localeCompare(b.d))};
     const files = [['data.js', utf8b64('window.KF=' + JSON.stringify(KF) + ';\n')]];
     const app = remapProjects(base.appText);
     if (app !== base.appText) files.push(['app.js', utf8b64(app)]);
