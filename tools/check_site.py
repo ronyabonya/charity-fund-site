@@ -106,6 +106,11 @@ for e in KF.get('events', []):
 NA, NN = len(KF['albums']), len(KF['news'])
 for m in re.finditer(r'data-news="(\d+)"', page):
     if int(m.group(1)) >= NN: issues.append(f'data-news={m.group(1)} out of range')
+# KF-078: links by page address; a year on the card must be the year of that news
+for m in re.finditer(r'(?s)data-slug="([^"]+)"[^>]*><b>([^<]*)</b>', page):
+    n = next((x for x in KF['news'] if x.get('u') == m.group(1)), None)
+    if not n: issues.append(f'data-slug="{m.group(1)}" has no news')
+    elif re.fullmatch(r'20\d\d', m.group(2)) and m.group(2) not in n['t'] + n.get('d', ''): issues.append(f'card {m.group(2)} opens "{n["t"]}"')
 js = re.search(r'(?s)const projects=\[(.*?)\n\];', appjs).group(1)
 for m in re.finditer(r'\bal:(\d+)', js):
     if int(m.group(1)) >= NA: issues.append(f'project al:{m.group(1)} out of range')

@@ -78,15 +78,17 @@ renderNews();
 // home page: three latest news
 if($('latestList'))$('latestList').innerHTML=NW.slice(0,3).map((n,i)=>card(n,i,false)).join('');
 
-// calendar (events.html): fund events and team birthdays for the coming 12 months
+// calendar (events.html): fund events, city events (kind:'city') and team birthdays for the coming 12 months
 if($('cal')){
+ const drawCal=only=>{
  const MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
  const MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
  const today=new Date();today.setHours(0,0,0,0);
  const end=new Date(today);end.setFullYear(end.getFullYear()+1);
  const items=[];
- for(const e of KF.events||[]){const d=new Date(e.d+'T00:00:00');if(d>=today&&d<end)items.push({d,e})}
- for(const b of KF.birthdays||[]){const [m,dd]=String(b.md).split('-').map(Number);if(!m||!dd)continue;
+ const evs=(KF.events||[]).filter(e=>!only||(e.kind==='city')===(only==='city'));
+ for(const e of evs){const d=new Date(e.d+'T00:00:00');if(d>=today&&d<end)items.push({d,e})}
+ if(only!=='city')for(const b of KF.birthdays||[]){const [m,dd]=String(b.md).split('-').map(Number);if(!m||!dd)continue;
   let d=new Date(today.getFullYear(),m-1,dd);if(d<today)d=new Date(today.getFullYear()+1,m-1,dd);items.push({d,b})}
  items.sort((x,y)=>x.d-y.d);
  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -96,8 +98,8 @@ if($('cal')){
   const badge=past?'':isToday?'<em>Сьогодні</em>':first?'<em>Найближче</em>':'';
   const body=it.b
    ?`<strong>${esc(it.b.n)} святкує день народження</strong><span>Команда фонду</span>`
-   :`<strong>${safeLink(it.e.link)?`<a href="${esc(it.e.link)}">${esc(it.e.title)}</a>`:esc(it.e.title)}</strong><span>${esc([it.e.time,it.e.place].filter(Boolean).join(' · '))}</span>${it.e.text?`<p>${esc(it.e.text)}</p>`:''}${it.e.audience?`<small>Для кого: ${esc(it.e.audience)}</small>`:''}${!past&&safeLink(it.e.ics)?`<a class="cal-add" href="${esc(it.e.ics)}" download>Додати в календар</a>`:''}`;
-  return `<li class="cal-i ${it.b?'bday':'event'}"><time datetime="${iso(d)}"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}</span></time><i aria-hidden="true">${it.b?'🎂':'★'}</i><div>${badge}${body}</div></li>`};
+   :`<strong>${safeLink(it.e.link)?`<a href="${esc(it.e.link)}"${/^https:/.test(it.e.link)?' target="_blank" rel="noopener"':''}>${esc(it.e.title)}</a>`:esc(it.e.title)}</strong><span>${esc([it.e.kind==='city'?'Подія міста':'',it.e.time,it.e.place].filter(Boolean).join(' · '))}</span>${it.e.text?`<p>${esc(it.e.text)}</p>`:''}${it.e.audience?`<small>Для кого: ${esc(it.e.audience)}</small>`:''}${it.e.src?`<small>Джерело: ${esc(it.e.src)}</small>`:''}${!past&&safeLink(it.e.ics)?`<a class="cal-add" href="${esc(it.e.ics)}" download>Додати в календар</a>`:''}`;
+  return `<li class="cal-i ${it.b?'bday':'event'}"><time datetime="${iso(d)}"><b>${d.getDate()}</b><span>${MG[d.getMonth()]}</span></time><i aria-hidden="true">${it.b?'🎂':it.e.kind==='city'?'📍':'★'}</i><div>${badge}${body}</div></li>`};
  if(!items.length)$('cal').innerHTML='<p class="cal-empty">Найближчих подій поки немає.</p>';
  else{
   const groups=new Map();
@@ -108,21 +110,34 @@ if($('cal')){
  }
  // KF-047: past fund events of the last 12 months, hidden under a button
  const start=new Date(today);start.setFullYear(start.getFullYear()-1);
- const past=(KF.events||[]).map(e=>({e,d:new Date(e.d+'T00:00:00')})).filter(x=>x.d<today&&x.d>=start).sort((a,b)=>b.d-a.d);
+ const past=evs.map(e=>({e,d:new Date(e.d+'T00:00:00')})).filter(x=>x.d<today&&x.d>=start).sort((a,b)=>b.d-a.d);
  if(past.length)$('cal').insertAdjacentHTML('beforeend',`<details class="cal-past"><summary>Минулі події · ${past.length}</summary><ul>${past.map(it=>row(it,false,true)).join('')}</ul></details>`);
+ };
+ drawCal('');
+ // KF-047: the filter appears only when there are upcoming city events
+ const now=new Date();now.setHours(0,0,0,0);
+ if($('calChips')&&(KF.events||[]).some(e=>e.kind==='city'&&new Date(e.d+'T00:00:00')>=now)){
+  $('calChips').innerHTML=[['','Усі'],['fund','Події фонду'],['city','Події у Стрию']].map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${!k}">${t}</button>`).join('');
+  $('calChips').hidden=false;
+  $('calChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+   for(const x of $('calChips').children)x.setAttribute('aria-pressed',String(x===b));drawCal(b.dataset.k)});
+ }
 }
 
 // KF-022: "Подати заявку" appears when the fund puts the application form link into data.js (KF.apply, https only)
 if($('applyBtn')&&/^https:\/\//.test(KF.apply||'')){const a=$('applyBtn').querySelector('a');a.href=KF.apply;a.target='_blank';$('applyBtn').hidden=false}
 
-// home page: the next fund event from the calendar (hidden when there is none)
+// home page: the next fund event as a big card, then up to two more events, city ones too (KF-047)
 if($('nextev')){
  const MG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
  const today=new Date();today.setHours(0,0,0,0);
- const ev=(KF.events||[]).map(e=>({e,d:new Date(e.d+'T00:00:00')})).filter(x=>x.d>=today).sort((a,b)=>a.d-b.d)[0];
+ const evs=(KF.events||[]).map(e=>({e,d:new Date(e.d+'T00:00:00')})).filter(x=>x.d>=today).sort((a,b)=>a.d-b.d);
+ const city=x=>x.e.kind==='city',ev=evs.find(x=>!city(x))||evs[0];
  if(ev){
-  const days=Math.round((ev.d-today)/864e5),when=days===0?'Сьогодні':days===1?'Завтра':`Через ${days} дн.`;
-  $('nextevLink').innerHTML=`<time datetime="${esc(ev.e.d)}"><b>${ev.d.getDate()}</b><span>${MG[ev.d.getMonth()]}</span></time><div><small>Найближча подія · ${when}</small><strong>${esc(ev.e.title)}</strong>${ev.e.time||ev.e.place?`<span>${esc([ev.e.time,ev.e.place].filter(Boolean).join(' · '))}</span>`:''}</div><em>Календар <span aria-hidden="true">→</span></em>`;
+  const inDays=x=>{const n=Math.round((x.d-today)/864e5);return n===0?'Сьогодні':n===1?'Завтра':`Через ${n} дн.`},when=inDays(ev);
+  const more=evs.filter(x=>x!==ev).slice(0,2);
+  if(more.length)$('nextevLink').insertAdjacentHTML('afterend',`<div class="nx-more">${more.map(x=>`<a class="nx" href="events.html"><time datetime="${esc(x.e.d)}"><b>${x.d.getDate()}</b><span>${MG[x.d.getMonth()]}</span></time><div><small>${city(x)?'Подія у Стрию':'Подія фонду'} · ${inDays(x)}</small><strong>${esc(x.e.title)}</strong>${x.e.time||x.e.place?`<span>${esc([x.e.time,x.e.place].filter(Boolean).join(' · '))}</span>`:''}</div></a>`).join('')}</div>`);
+  $('nextevLink').innerHTML=`<time datetime="${esc(ev.e.d)}"><b>${ev.d.getDate()}</b><span>${MG[ev.d.getMonth()]}</span></time><div><small>${city(ev)?'Подія у Стрию':'Найближча подія фонду'} · ${when}</small><strong>${esc(ev.e.title)}</strong>${ev.e.time||ev.e.place?`<span>${esc([ev.e.time,ev.e.place].filter(Boolean).join(' · '))}</span>`:''}</div><em>Календар <span aria-hidden="true">→</span></em>`;
   $('nextev').hidden=false;
  }
 }
@@ -173,10 +188,11 @@ const route=()=>{
 const go=h=>{fromClick=true;if(location.hash==='#'+h)route();else location.hash=h};
 addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-news],[data-album],[data-proj],[data-lb],[data-close]');if(!t)return;
+ const t=e.target.closest('[data-slug],[data-news],[data-album],[data-proj],[data-lb],[data-close]');if(!t)return;
  if(t.tagName==='A'){if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault()}
  if(t.dataset.close!=null){if(t.closest('#lb'))shut(lb);else closeSheet();return}
  if(t.dataset.lb!=null){openLb(+t.dataset.lb);return}
+ if(t.dataset.slug){const k=NW.findIndex(n=>n.u===t.dataset.slug);if(k<0)location.href=t.href;else go('news-'+k);return}
  if(t.dataset.news!=null)go('news-'+t.dataset.news);
  else if(t.dataset.album!=null)go('album-'+t.dataset.album);
  else if(t.dataset.proj!=null)go('project-'+t.dataset.proj);

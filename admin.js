@@ -1,12 +1,13 @@
 // KF-023: admin panel. Edits news and events in data.js through the GitHub API and
 // publishes everything as one commit "Адмінка: …". The workflow admin-build.yml then
 // rebuilds news pages, previews and the assistant's knowledge (like tools/*.py by hand).
-// The token stays in this browser (sessionStorage, or localStorage if "remember").
+// The token stays in this browser (sessionStorage) until the tab is closed (KF-075).
 (() => {
 'use strict';
 const REPO = 'ronyabonya/charity-fund-site', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO;
 const $ = id => document.getElementById(id);
-let token = localStorage.getItem('kfAdminToken') || sessionStorage.getItem('kfAdminToken') || '';
+localStorage.removeItem('kfAdminToken');  // older versions could keep the token here forever
+let token = sessionStorage.getItem('kfAdminToken') || '';
 let base = null;          // {sha, dataText, appText, KF}
 let news = [], events = [];
 let uploads = new Map();  // 'YYYY/MM/name.jpg' -> {b64, url}
@@ -54,7 +55,7 @@ $('loginForm').addEventListener('submit', async e => {
   try {
     const repo = await gh('');
     if (!repo.permissions || !repo.permissions.push) throw new Error('no push');
-    ($('remember').checked ? localStorage : sessionStorage).setItem('kfAdminToken', token);
+    sessionStorage.setItem('kfAdminToken', token);
     await start();
   } catch (err) {
     token = '';
@@ -66,7 +67,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 $('logout').addEventListener('click', () => {
   if (changes.length && !confirm('Є неопубліковані зміни. Вийти без збереження?')) return;
-  localStorage.removeItem('kfAdminToken'); sessionStorage.removeItem('kfAdminToken'); location.reload();
+  sessionStorage.removeItem('kfAdminToken'); location.reload();
 });
 async function start() {
   $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
@@ -89,7 +90,7 @@ function render() {
   }));
   const ev = events.map((e, k) => ({e, k})).sort((a, b) => a.e.d.localeCompare(b.e.d));
   $('eventList').replaceChildren(...ev.map(({e, k}) => el('li', {className: e._dirty ? 'changed' : ''},
-    el('span', {className: 'tx'}, el('b', {textContent: e.title}), el('small', {textContent: [fmt(e.d), e.time, e.place].filter(Boolean).join(' · ')})),
+    el('span', {className: 'tx'}, el('b', {textContent: e.title}), el('small', {textContent: [e.kind === 'city' ? 'місто' : '', fmt(e.d), e.time, e.place].filter(Boolean).join(' · ')})),
     el('span', {className: 'btns'},
       el('button', {type: 'button', className: 'small ghost', textContent: 'Змінити', onclick: () => editEvent(k)}),
       el('button', {type: 'button', className: 'small danger', textContent: 'Видалити', onclick: () => delEvent(k)})))));
@@ -158,7 +159,7 @@ $('addNews').addEventListener('click', () => openNews({}, v => {
   changes.push('нова новина «' + v.t + '»');
 }));
 function editNews(k) {
-  openNews(news[k], v => { Object.assign(news[k], v, {_dirty: true}); delete news[k].u; changes.push('змінено новину «' + v.t + '»'); });
+  openNews(news[k], v => { Object.assign(news[k], v, {_dirty: true}); changes.push('змінено новину «' + v.t + '»'); });
 }
 function delNews(k) {
   if (!confirm('Видалити новину «' + news[k].t + '»? Вона зникне з сайту після публікації.')) return;
@@ -168,12 +169,12 @@ function delNews(k) {
 // ---------- events ----------
 function openEvent(e, onOk) {
   const f = $('eventForm');
-  for (const k of ['title', 'd', 'time', 'place', 'audience', 'text', 'link']) f[k].value = e[k] || '';
+  for (const k of ['title', 'd', 'time', 'kind', 'place', 'audience', 'text', 'link', 'src']) f[k].value = e[k] || '';
   const dlg = $('eventDlg');
   dlg.onclose = () => {
     if (dlg.returnValue !== 'ok') return;
     const v = {};
-    for (const k of ['d', 'time', 'title', 'place', 'audience', 'text', 'link']) { const x = f[k].value.trim(); if (x) v[k] = x; }
+    for (const k of ['d', 'time', 'title', 'kind', 'place', 'audience', 'text', 'link', 'src']) { const x = f[k].value.trim(); if (x) v[k] = x; }
     if (v.link && !/^https:\/\//.test(v.link) && !/^[\w-]+(\/[\w.-]+)*(\.html)?(#[\w-]*)?$/.test(v.link)) {
       alert('Посилання має починатися з https:// або бути сторінкою сайту, наприклад join.html. Його не збережено.'); delete v.link;
     }

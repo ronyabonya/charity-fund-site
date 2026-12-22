@@ -521,3 +521,9 @@ a.post{color:var(--ink)}
 @media(max-width:560px){.en-dl div{grid-template-columns:1fr;gap:2px}}
 .apply{margin:20px 0 0}
 .m-lang{display:none}@media(max-width:860px){.m-lang{display:block}}@media(max-width:560px){.nav .lang{display:none}}
+/* KF-047: two more events under the main card on the home page */
+.nx-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
+.nx-more .nx{padding:14px 18px;gap:14px;flex-wrap:nowrap}
+.nx-more .nx time{width:54px;padding:8px 0;border-radius:14px;background:var(--alt);color:var(--ink)}
+.nx-more .nx time b{font-size:22px}.nx-more .nx time span{color:var(--mute)}
+.nx-more .nx strong{font-size:16px}

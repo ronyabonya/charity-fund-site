@@ -6,3 +6,7 @@
 .dev.vars
 *.key
 *.pem
+
+# Python cache (KF-076)
+__pycache__/
+*.pyc

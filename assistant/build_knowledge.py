@@ -45,9 +45,15 @@ for i, n in enumerate(data['news']):
 out.append('')
 
 out.append('## Календар подій фонду (сторінка events.html)')
-for e in data.get('events', []):
+for e in (x for x in data.get('events', []) if x.get('kind') != 'city'):
     out.append('- %s%s · %s · %s · для кого: %s. %s' % (e['d'], ', ' + e['time'] if e.get('time') else '', e['title'], e.get('place', ''), e.get('audience', ''), e.get('text', '')))
 out.append('')
+city = [x for x in data.get('events', []) if x.get('kind') == 'city']
+if city:
+    out.append('## Події міста Стрия, які організовує не фонд (сторінка events.html)')
+    for e in city:
+        out.append('- %s%s · %s · %s. %s Джерело: %s' % (e['d'], ', ' + e['time'] if e.get('time') else ' (час не вказано)', e['title'], e.get('place', ''), e.get('text', ''), e.get('src', '')))
+    out.append('')
 
 out.append('## Фотоальбоми галереї (кожен відкривається за адресою #album-N)')
 for i, a in enumerate(data['albums']):

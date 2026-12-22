@@ -27,12 +27,13 @@
     <li>Відкрийте GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
     <li>Repository access: <b>Only select repositories</b> → charity-fund-site.</li>
     <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Більше нічого не треба.</li>
-    <li>Скопіюйте токен і вставте нижче. Нікому його не пересилайте.</li>
+    <li>Expiration: <b>30 днів</b> (не «No expiration»). Коли токен закінчиться, створіть новий.</li>
+    <li>Скопіюйте токен і вставте нижче. Нікому його не пересилайте. Якщо токен міг побачити хтось інший, на тій самій сторінці GitHub натисніть <b>Revoke</b> і створіть новий.</li>
    </ol>
   </details>
   <form id="loginForm">
    <label>Токен GitHub<input id="token" type="password" autocomplete="off" required placeholder="github_pat_…"></label>
-   <label class="row"><input id="remember" type="checkbox"> Запам'ятати на цьому пристрої</label>
+   <p><small>Токен зберігається лише до закриття вкладки. Не входьте з чужих комп'ютерів, а після роботи натискайте «Вийти».</small></p>
    <button type="submit">Увійти</button>
    <p id="loginMsg" class="msg" role="status"></p>
   </form>
@@ -93,10 +94,12 @@
    <label>Дата<input name="d" type="date" required></label>
    <label>Час<input name="time" placeholder="16:00 або 11:00–14:00" maxlength="40"></label>
   </div>
+  <label>Чия подія<select name="kind"><option value="">Подія фонду</option><option value="city">Подія міста (лише з офіційного джерела)</option></select></label>
   <label>Місце<input name="place" maxlength="120"></label>
   <label>Для кого<input name="audience" maxlength="120"></label>
   <label>Опис<textarea name="text" rows="5"></textarea></label>
-  <label>Посилання <small>(https://… або сторінка сайту, наприклад join.html)</small><input name="link" maxlength="300"></label>
+  <label>Посилання <small>(https://… або сторінка сайту, наприклад join.html)</small><input name="link" maxlength="600"></label>
+  <label>Джерело <small>(для подій міста, наприклад «Стрийська міська рада»)</small><input name="src" maxlength="80"></label>
   <div class="actions">
    <button type="submit" value="ok">Готово</button>
    <button type="submit" value="cancel" class="ghost" formnovalidate>Скасувати</button>
@@ -104,6 +107,6 @@
  </form>
 </dialog>
 
-<script src="admin.js?v=2"></script>
+<script src="admin.js?v=3"></script>
 </body>
 </html>

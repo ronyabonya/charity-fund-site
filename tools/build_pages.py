@@ -7,7 +7,9 @@ The main page keeps its quick pop-up windows; these pages give every news item
 and project its own address that Google can index and people can share.
 
 Run after any change to data.js or to the projects in index.html
-(first python tools/make_og.py, which makes the 1200x630 previews for news):
+(twice for new news: make_og.py needs the page address, and the page needs the preview):
+    python tools/build_pages.py
+    python tools/make_og.py
     python tools/build_pages.py
 then also:
     python assistant/build_knowledge.py
@@ -71,9 +73,11 @@ for block in re.findall(r"(?s)\{c:.*?body:\[.*?\]\}", js):
     })
 
 NEWS, ALBUMS = data['news'], data['albums']
-taken = set()
+# KF-080: a page address never changes once given, so a corrected headline keeps old links working
+taken = {n['u'] for n in NEWS if n.get('u')}
 for n in NEWS:
-    n['u'] = slugify(n['t'], taken)
+    if not n.get('u'):
+        n['u'] = slugify(n['t'], taken)
 taken = set()
 pslugs = [slugify(p['t'], taken) for p in projects]
 
@@ -253,7 +257,7 @@ for e in data.get('events', []):
              'BEGIN:VEVENT', f'UID:{name[:-4]}@ronyabonya.github.io', f'DTSTAMP:{day}T000000Z', *when,
              'SUMMARY:' + ics_text(e['title']), 'DESCRIPTION:' + ics_text(desc), 'URL:' + link]
     if e.get('place'):
-        lines.append('LOCATION:' + ics_text(e['place'] + ', Стрий'))
+        lines.append('LOCATION:' + ics_text(e['place'] + ('' if e.get('kind') == 'city' else ', Стрий')))
     lines += ['END:VEVENT', 'END:VCALENDAR']
     (root / 'ics' / name).write_bytes(('\r\n'.join(ics_fold(l) for l in lines) + '\r\n').encode('utf8'))
 for old in (root / 'ics').glob('*.ics'):

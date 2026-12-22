@@ -183,6 +183,33 @@ function ok(origin) {
   });
 }
 
+// KF-063: with the secret BREVO_KEY and the variable BREVO_FROM (a sender confirmed in Brevo) the
+// Worker emails the message itself, and the browser never gets an address that skips the checks.
+// FORM_TO must then be a real email address, not a FormSubmit alias. Without them FormSubmit is used.
+const isEmail = s => /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(s);
+const brevoReady = env => !!env.BREVO_KEY && isEmail(String(env.BREVO_FROM || '').trim()) && isEmail(formTo(env));
+const escHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function sendBrevo(env, form) {
+  const rows = [["Ім'я", form.name], ['Пошта', form.email], ['Тема', form.topic], ['Повідомлення', form.message]];
+  try {
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': env.BREVO_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        sender: { name: 'Сайт Фонду Карпінських', email: String(env.BREVO_FROM).trim() },
+        to: [{ email: formTo(env) }],
+        replyTo: { email: form.email },
+        subject: 'Сайт фонду: ' + form.topic,
+        htmlContent: '<html><body>' + rows.map(([k, v]) => '<p><b>' + k + ':</b><br>' + escHtml(v).replace(/\n/g, '<br>') + '</p>').join('') + '</body></html>',
+        textContent: rows.map(([k, v]) => k + ': ' + v).join('\n\n'),
+      }),
+    });
+    if (r.ok) return true;
+    console.log('brevo failed', r.status, (await r.text().catch(() => '')).slice(0, 300));
+  } catch (e) { console.log('brevo error', String(e)); }
+  return false;
+}
+
 async function handleForm(request, env, origin, ip) {
   if (await formLimited(env, ip)) return fail(429, 'Забагато повідомлень. Спробуйте за 10 хвилин або напишіть на ' + FUND_EMAIL + '.', origin);
   const raw = await request.text();
@@ -198,6 +225,11 @@ async function handleForm(request, env, origin, ip) {
     return fail(403, 'Не вдалося перевірити, що ви не робот. Оновіть сторінку й спробуйте ще раз.', origin);
   }
   await formCount(env, ip);
+  if (brevoReady(env)) {
+    if (await sendBrevo(env, form)) return ok(origin);
+    return fail(502, 'Не вдалося надіслати. Напишіть, будь ласка, на ' + FUND_EMAIL + '.', origin);
+  }
+  if (env.BREVO_KEY) console.log('BREVO_KEY is set, but BREVO_FROM or FORM_TO is not an email address: using FormSubmit');
   const data = {
     _subject: 'Сайт фонду: ' + form.topic,
     _template: 'table',

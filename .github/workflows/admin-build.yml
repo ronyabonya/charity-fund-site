@@ -35,6 +35,7 @@ jobs:
         env:
           MSG: ${{ github.event.head_commit.message }}
         run: |
+          python tools/build_pages.py
           python tools/make_og.py
           python tools/build_pages.py
           python assistant/build_knowledge.py
@@ -50,6 +51,7 @@ jobs:
           git add -A
           git diff --cached --quiet && exit 0
           git commit -m 'Адмінка: перебудова сторінок'
+          git pull --rebase -q
           git push
           # pushes made with the workflow token don't start a Pages build by themselves
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
