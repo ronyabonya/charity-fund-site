@@ -17,6 +17,8 @@ input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3p
 button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 button.ghost{background:transparent;color:var(--ink);box-shadow:0 0 0 1px var(--line) inset}
+/* KF-075: solid dark, so it stands out but is not mistaken for the red "publish" */
+button.logout{background:var(--ink);color:#fff;white-space:nowrap;flex:none}button.logout:hover{background:#000}
 button.small{min-height:36px;padding:0 14px;font-size:14px}
 button.danger{background:transparent;color:#b3001b;box-shadow:0 0 0 1px #f0c2c8 inset}
 details{margin:12px 0;color:var(--mute)}summary{cursor:pointer;color:var(--ink);font-weight:600}
