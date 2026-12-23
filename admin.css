@@ -53,3 +53,5 @@ legend{font-weight:600;font-size:15px;padding:0 6px}
 .file:focus-within{outline:3px solid var(--red)}
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
 @media(max-width:560px){.two{grid-template-columns:1fr}.list li{flex-wrap:wrap}.list .btns{width:100%;justify-content:flex-start}}
+.bar .wait{color:var(--red);font-weight:600}
+select{font:inherit;width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}

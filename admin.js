@@ -33,13 +33,35 @@ function bytesB64(bytes) {
   return btoa(s);
 }
 
-async function load() {
-  const ref = await gh('/git/ref/heads/' + BRANCH);
-  const sha = ref.object.sha;
+// what went wrong, in words the fund understands
+function why(err) {
+  if (err.status === 403) return 'токен може лише читати сайт. На сторінці токена в GitHub виберіть Only select repositories → charity-fund-site і дозвіл Contents: Read and write, натисніть Update';
+  if (err.status === 401) return 'токен закінчився або його видалили. Скопіюйте свої тексти, створіть новий токен і ввійдіть ще раз';
+  if (err instanceof TypeError) return 'немає зв\'язку з GitHub. Перевірте інтернет';
+  return err.message;
+}
+
+async function fetchBase(sha) {
   const [dataText, appText] = await Promise.all([
     gh('/contents/data.js?ref=' + sha, {raw: true}), gh('/contents/app.js?ref=' + sha, {raw: true})]);
   const KF = JSON.parse(dataText.trim().replace(/^window\.KF=/, '').replace(/;\s*$/, ''));
-  base = {sha, dataText, appText, KF};
+  return {sha, dataText, appText, KF};
+}
+// The rebuild after each publish adds its own commit, and other pages of the site may change too.
+// If nobody touched news, events or the form link, move the unpublished edits onto the new version.
+const essence = KF => JSON.stringify([KF.news.map(({u, ...n}) => n), (KF.events || []).map(({ics, ...e}) => e), KF.apply || '']);
+async function rebase(sha) {
+  const next = await fetchBase(sha);
+  if (essence(next.KF) !== essence(base.KF)) return false;
+  for (const n of news) if (n._orig !== null && next.KF.news[n._orig].u) n.u = next.KF.news[n._orig].u;
+  base = next;
+  return true;
+}
+
+async function load() {
+  const ref = await gh('/git/ref/heads/' + BRANCH);
+  base = await fetchBase(ref.object.sha);
+  const KF = base.KF;
   news = KF.news.map((n, k) => ({...n, i: [...n.i], _orig: k}));
   events = (KF.events || []).map(e => ({...e}));
   uploads = new Map(); changes = [];
@@ -55,13 +77,16 @@ $('loginForm').addEventListener('submit', async e => {
   try {
     const repo = await gh('');
     if (!repo.permissions || !repo.permissions.push) throw new Error('no push');
+    // the repository is public, so any token can read it: check writing too (an unused blob changes nothing on the site)
+    try { await gh('/git/blobs', {method: 'POST', body: JSON.stringify({content: 'admin sign-in check', encoding: 'utf-8'})}); }
+    catch (e2) { throw e2.status === 403 || e2.status === 404 ? new Error('no push') : e2; }
     sessionStorage.setItem('kfAdminToken', token);
     await start();
   } catch (err) {
     token = '';
     $('loginMsg').className = 'msg err';
     $('loginMsg').textContent = err.message === 'no push'
-      ? 'Токен не має права змінювати репозиторій. Потрібен доступ Contents: Read and write.'
+      ? 'Токен може лише читати сайт. На сторінці токена в GitHub виберіть Only select repositories → charity-fund-site і дозвіл Contents: Read and write, натисніть Update і ввійдіть ще раз.'
       : 'Не вдалося увійти. Перевірте токен (він міг закінчитися) і спробуйте ще раз.';
   }
 });
@@ -71,7 +96,7 @@ $('logout').addEventListener('click', () => {
 });
 async function start() {
   $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
-  try { await load(); } catch (err) { say('Не вдалося завантажити дані сайту: ' + err.message, 'err'); }
+  try { await load(); } catch (err) { say('Не вдалося завантажити дані сайту: ' + why(err) + '.', 'err'); }
 }
 
 // ---------- rendering ----------
@@ -95,7 +120,8 @@ function render() {
       el('button', {type: 'button', className: 'small ghost', textContent: 'Змінити', onclick: () => editEvent(k)}),
       el('button', {type: 'button', className: 'small danger', textContent: 'Видалити', onclick: () => delEvent(k)})))));
   $('tags').replaceChildren(...[...new Set(news.map(n => n.g))].sort().map(g => el('option', {value: g})));
-  $('pending').textContent = changes.length ? `Неопубліковані зміни: ${changes.length}` : 'Змін немає';
+  $('pending').textContent = changes.length ? `Ще не на сайті: ${changes.length}. Натисніть «Опублікувати зміни»` : 'Змін немає';
+  $('pending').className = changes.length ? 'wait' : ''; say('');
   $('save').disabled = $('discard').disabled = !changes.length;
 }
 function say(t, cls = '') { $('saveMsg').className = 'msg ' + cls; $('saveMsg').textContent = t; }
@@ -213,7 +239,7 @@ $('save').addEventListener('click', async () => {
   $('save').disabled = true; say('Публікуємо…');
   try {
     const ref = await gh('/git/ref/heads/' + BRANCH);
-    if (ref.object.sha !== base.sha) {
+    if (ref.object.sha !== base.sha && !await rebase(ref.object.sha)) {
       say('Поки ви редагували, сайт змінився (хтось інший щось опублікував). Скопіюйте свої тексти, оновіть сторінку й внесіть зміни ще раз.', 'err');
       $('save').disabled = false; return;
     }
@@ -237,7 +263,7 @@ $('save').addEventListener('click', async () => {
     await load();
     say('Опубліковано. Сайт оновиться за 2–4 хвилини (сторінки новин і прев\'ю для соцмереж збираються автоматично).', 'ok');
   } catch (err) {
-    say('Не вдалося опублікувати: ' + err.message + '. Зміни не втрачено, спробуйте ще раз.', 'err');
+    say('Не вдалося опублікувати: ' + why(err) + '. Зміни не втрачено, спробуйте ще раз.', 'err');
     $('save').disabled = false;
   }
 });
