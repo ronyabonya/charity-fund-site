@@ -1,7 +1,7 @@
 """Makes 1200x630 preview pictures for sharing news in Telegram, Viber and Facebook (KF-061).
 
 For every news item with photos it crops the first photo to 1200x630 and saves it as
-img/og/news/<slug>.jpg. tools/build_pages.py uses that file for og:image when it exists.
+img/og/news/<slug>.jpg; projects get img/og/projects/<slug>.jpg the same way. tools/build_pages.py uses that file for og:image when it exists.
 
 Needs Pillow (pip install pillow), so it runs on your computer, not in CI.
 Run after tools/build_pages.py (it gives new news their addresses), then build again:
@@ -11,7 +11,7 @@ Run after tools/build_pages.py (it gives new news their addresses), then build a
 sources.json remembers which photo each preview was made from: when the cover of a
 news item changes, its preview is made again (KF-079).
 """
-import json, pathlib, re
+import html, json, pathlib, re
 
 from PIL import Image, ImageOps
 
@@ -24,20 +24,26 @@ out.mkdir(parents=True, exist_ok=True)
 src_path = out / 'sources.json'
 sources = json.loads(src_path.read_text(encoding='utf8')) if src_path.exists() else {}
 made = 0
-for n in data['news']:
-    if not n.get('i') or not n.get('u'):
+# (key in sources.json, preview file, photo): news covers, then project covers from the built pages
+jobs = [(n['u'], out / f"{n['u']}.jpg", n['i'][0]) for n in data['news'] if n.get('i') and n.get('u')]
+pout = root / 'img' / 'og' / 'projects'
+pout.mkdir(parents=True, exist_ok=True)
+for page in sorted((root / 'projects').glob('*.html')):
+    m = re.search(r'<img class="hero" src="\.\./img/([^"]+)"', page.read_text(encoding='utf8'))
+    if m:
+        jobs.append((f'projects/{page.stem}', pout / f'{page.stem}.jpg', html.unescape(m.group(1))))
+for key, dst, photo in jobs:
+    if dst.exists() and sources.get(key, photo) == photo:
+        sources[key] = photo
         continue
-    dst = out / f"{n['u']}.jpg"
-    if dst.exists() and sources.get(n['u'], n['i'][0]) == n['i'][0]:
-        sources[n['u']] = n['i'][0]
-        continue
-    im = ImageOps.exif_transpose(Image.open(root / 'img' / n['i'][0])).convert('RGB')
+    im = ImageOps.exif_transpose(Image.open(root / 'img' / photo)).convert('RGB')
     # tall photos: keep the upper part, where faces usually are
-    im = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(0.5, 0.35))
+    top = 0.1 if key.startswith('projects/') and im.height >= im.width else 0.35
+    im = ImageOps.fit(im, (W, H), Image.LANCZOS, centering=(0.5, top))
     im.save(dst, 'JPEG', quality=80, optimize=True, progressive=True)
-    sources[n['u']] = n['i'][0]
+    sources[key] = photo
     made += 1
-live = {n['u'] for n in data['news'] if n.get('i') and n.get('u')}
+live = {key for key, _, _ in jobs}
 sources = {k: v for k, v in sorted(sources.items()) if k in live}
 src_path.write_text(json.dumps(sources, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
-print(f'made {made} preview pictures in img/og/news')
+print(f'made {made} preview pictures in img/og')

@@ -147,6 +147,14 @@ for n in KF['news']:
     if not os.path.exists(f"news/{n.get('u')}.html"):
         issues.append(f'no page for news "{n["t"]}": run python tools/build_pages.py')
 
+# KF-061: every page has a complete preview for social networks, and the picture exists
+for f in PAGES + sorted(glob.glob('news/*.html') + glob.glob('projects/*.html')):
+    meta = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)"', open(f, encoding='utf8').read()))
+    for k in ('og:title', 'og:description', 'og:url', 'og:image', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:card'):
+        if not meta.get(k): issues.append(f'{f}: no {k}')
+    pic = html.unescape(meta.get('og:image', '')).split('/charity-fund-site/', 1)[-1]
+    if pic and not os.path.exists(pic): issues.append(f'{f}: og:image is missing: {pic}')
+
 # KF-055: news, projects and gallery lists are in the HTML, not only drawn by app.js
 for page, pat, want in [('news.html', r'<a class="post[^"]*" href="news/', NN),
                         ('projects.html', r'<a class="tile[^"]*" href="projects/', len(KF.get('pu', []))),

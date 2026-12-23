@@ -201,12 +201,14 @@ for i, (p, slug) in enumerate(zip(projects, pslugs)):
     body = (f'<span class="tag">{esc(p["tag"])}</span><h1>{esc(p["t"])}</h1>{hero}{text}{links}{gallery}'
             f'<a class="back" href="../projects.html#project-{i}">Усі проєкти фонду</a>')
     purl = SITE + f'projects/{slug}.html'
+    pog = f'og/projects/{slug}.jpg'
     art = {'@context': 'https://schema.org', '@type': 'Article', 'headline': p['t'], 'description': lede(' '.join(p['body'])),
            'publisher': PUBLISHER, 'author': PUBLISHER, 'mainEntityOfPage': purl, 'inLanguage': 'uk'}
     if cover:
         art['image'] = SITE + 'img/' + cover
     ld = (art, crumbs(('Головна', SITE), ('Проєкти', SITE + 'projects.html'), (p['t'], purl)))
-    pages[f'projects/{slug}.html'] = doc(f'projects/{slug}.html', p['t'], lede(' '.join(p['body'])), cover, body, ld=ld)
+    pages[f'projects/{slug}.html'] = doc(f'projects/{slug}.html', p['t'], lede(' '.join(p['body'])), cover, body,
+                                         pog if (root / 'img' / pog).exists() else None, ld=ld)
 
 # write pages, remove pages of deleted items
 for folder in ('news', 'projects'):
