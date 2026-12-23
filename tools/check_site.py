@@ -131,7 +131,12 @@ for n in KF['news']: ref.update(n['i'])
 allimg = set()
 for d, _, fs in os.walk('img'):
     for f in fs: allimg.add(os.path.relpath(os.path.join(d, f), 'img').replace(os.sep, '/'))
-print('images on disk', len(allimg), 'referenced', len(ref), 'unreferenced', len(allimg - ref))
+# KF-076: logos, page pictures and link previews (img/og) are used by the pages themselves, not by data.js
+used = set(ref) | {'og/news/sources.json'}  # sources.json belongs to tools/make_og.py
+for f in glob.glob('*.html') + glob.glob('news/*.html') + glob.glob('projects/*.html') + ['app.js', 'style.css']:
+    used.update(html.unescape(m) for m in re.findall(r'img/([^"\'()\s?#]+)', open(f, encoding='utf8').read()))
+unused = sorted(allimg - used)
+print('images on disk', len(allimg), 'in albums and news', len(ref), 'unused', len(unused), *unused[:20])
 # generated news/project pages: every local link and photo must exist
 for f in glob.glob('news/*.html') + glob.glob('projects/*.html'):
     t = open(f, encoding='utf8').read()
