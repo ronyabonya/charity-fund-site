@@ -43,11 +43,6 @@ const PAGE={about:'about.html',projects:'projects.html',news:'news.html',gallery
 
 if($('rail'))$('rail').innerHTML=projects.map((p,i)=>{const cv=pCover(p);return `<button type="button" class="tile ${p.c}${cv?' pic':''}" data-proj="${i}">${cv?`<span class="bgi">${img(cv,'')}</span>`:''}<small>${esc(p.tag)}</small><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p><span class="go">Детальніше ›</span></button>`}).join('');
 
-// zoom photo
-const zImg=$('zoomImg');
-if(zImg){const zp=NW[0]&&NW[0].i.find(p=>/-1024x|-768x/.test(p));
-if(zp)zImg.src=src(zp);else document.querySelector('.zoom').hidden=true}
-
 // news list with filter + show more
 const chips=$('chips');// first sentence for the card; skips abbreviations like «о.», «м.», «вул.» and keeps it short
 const ABBR=/(?:^|[\s(«])(?:[А-ЯІЇЄҐA-Zа-яіїєґ]|вул|ім|св|ст|пр|просп|обл|р|рр|с|см|тис|грн|див|т\.\s?д|т\.\s?п)\.$/;
@@ -330,7 +325,7 @@ const onScroll=()=>{
  const n=Math.round(prog*words.length);
  words.forEach((w,i)=>w.classList.toggle('lit',i<n))}
  const zf=$('zoomFrame');
- if(zf&&!reduce){const zr=zf.parentNode.getBoundingClientRect();const k=Math.min(1,Math.max(0,(innerHeight-zr.top)/(innerHeight*.9)));const w=Math.min(innerWidth,1120);zf.style.width=`${(innerWidth-44)+(innerWidth-(innerWidth-44))*k}px`;zf.style.maxWidth=`${w+(innerWidth-w)*k}px`;zf.style.borderRadius=`${28*(1-k)}px`}
+ if(zf&&!reduce){const zr=zf.parentNode.getBoundingClientRect();const k=Math.min(1,Math.max(0,(innerHeight-zr.top)/(innerHeight*.9)));const W=document.documentElement.clientWidth,w=Math.min(W,1120);zf.style.width=`${(W-44)+(W-(W-44))*k}px`;zf.style.maxWidth=`${w+(W-w)*k}px`;zf.style.borderRadius=`${28*(1-k)}px`}
 };
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
 addEventListener('resize',onScroll);
