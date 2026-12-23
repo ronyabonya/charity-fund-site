@@ -28,8 +28,8 @@ const MODEL = 'claude-sonnet-5-5';   // fast and ~2.5x cheaper than Opus; plenty
 const MAX_TURNS = 12;          // messages of history sent to the model
 const MAX_CHARS = 1000;        // per visitor message
 const MAX_TOKENS = 600;        // answers are 1-4 sentences
-const RATE_LIMIT = 20;         // requests per IP per window (fallback when there is no RATE_LIMITER binding)
-const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT = 1000;       // requests per IP per window (fallback when there is no RATE_LIMITER binding)
+const RATE_WINDOW_MS = 60 * 60 * 1000;
 
 const INSTRUCTIONS = `Ти — привітний помічник на сайті благодійної організації «Фонд Карпінських» зі Стрия.
 Відповідаєш відвідувачам сайту на питання про фонд: програму «Моя перша стипендія», проєкти, новини, фотоальбоми, звіти, як долучитися і як зв'язатися.

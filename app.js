@@ -15,7 +15,7 @@ document.addEventListener('load',imgOk,true);document.addEventListener('error',i
 document.querySelectorAll('img').forEach(i=>{if(i.complete)i.classList.add('ok')});
 document.documentElement.classList.add('fx');
 const stagger=(el,prev=0)=>[...el.children].forEach((c,k)=>{if(k<prev)c.classList.add('still');else c.style.setProperty('--i',String(Math.min(k-prev,8)))});
-const img=(p,alt,cls='ph')=>`<img class="${cls}" src="${esc(src(p))}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+const img=(p,alt,cls='ph',first)=>`<img class="${cls}" src="${esc(src(p))}" alt="${esc(alt)}" ${first?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
 
 const projects=[
  {c:'r',tag:'З 2017 року',t:'Моя перша стипендія',s:'Підтримка дев\'ятикласників, які прагнуть вчитися, і розвиток громадського активізму.',al:0,news:[2,3,4,13,21,38,35],
@@ -57,7 +57,7 @@ const lede=s=>{
  return short(s)};
 const short=s=>{if(s.length<=150)return s;const c=s.slice(0,150);return c.slice(0,c.lastIndexOf(' ')).replace(/[,;:—–-]+$/,'')+'…'};
 const card=(n,i,lead)=>{
-  const pic=n.i[0]?`<span class="img">${img(n.i[0],'')}</span>`:'',H=$('newsList')?'h2':'h3';
+  const pic=n.i[0]?`<span class="img">${img(n.i[0],'','ph',lead)}</span>`:'',H=$('newsList')?'h2':'h3';
   const tx=`<span class="tag">${esc(n.g)}${n.d?` · <time datetime="${esc(n.d)}">${esc(fmtDate(n.d))}</time>`:''}</span><${H}>${esc(n.t)}</${H}><p>${esc(lede(n.s))}</p><span class="more">Читати</span>`;
   // a real link (KF-065): new tab, copy link and search engines work; a plain click still opens the pop-up
   const href=n.u?`news/${esc(n.u)}.html`:`#news-${i}`;
@@ -65,10 +65,15 @@ const card=(n,i,lead)=>{
 if(chips){
 const tags=['Усі',...new Set(NW.map(n=>n.g))];
 let tag='Усі',shown=6;
+// KF-074: the first card is already in the page with its photo: keep it, don't draw it again
+const L=$('newsList'),lead0=L.querySelector('.post.lead');if(lead0)lead0.dataset.news='0';
 chips.innerHTML=tags.map(t=>`<button type="button" aria-pressed="${t==='Усі'}">${esc(t)}</button>`).join('');
 const renderNews=(prev=0)=>{
  const list=NW.map((n,i)=>[n,i]).filter(([n])=>tag==='Усі'||n.g===tag);
- $('newsList').innerHTML=list.slice(0,shown).map(([n,i],k)=>card(n,i,k===0&&tag==='Усі')).join('');stagger($('newsList'),prev);
+ const html=list.slice(0,shown).map(([n,i],k)=>card(n,i,k===0&&tag==='Усі'));
+ if(lead0&&tag==='Усі'){for(const c of [...L.childNodes])if(c!==lead0)c.remove();if(!lead0.isConnected)L.append(lead0);lead0.insertAdjacentHTML('afterend',html.slice(1).join(''))}
+ else L.innerHTML=html.join('');
+ stagger(L,prev);
  const mb=$('newsMore');mb.hidden=list.length<=shown;mb.textContent=`Показати ще новини (${list.length-shown})`;
 };
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tag=b.textContent;shown=6;for(const c of chips.children)c.setAttribute('aria-pressed',String(c===b));renderNews()});

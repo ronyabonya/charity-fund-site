@@ -98,7 +98,8 @@ ul.l{padding-left:20px}ul.l li{margin:6px 0}
 .back{display:inline-flex;align-items:center;min-height:44px;margin-top:36px;padding:0 20px;border-radius:999px;background:#d7192d;color:#fff;text-decoration:none;font-weight:600}
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:36px}.share b{width:100%;font-size:15px}
 .share a,.share button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.share a:hover,.share button:hover{background:var(--alt)}.copyurl{flex:1 1 260px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
-footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-block:24px}footer a{color:inherit}:root[data-theme=dark]{color-scheme:dark}.theme{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:auto}.theme:hover{background:var(--alt)}.theme .sun,[data-theme=dark] .theme .moon{display:none}[data-theme=dark] .theme .sun{display:block}"""
+footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-block:24px}footer a{color:inherit}:root[data-theme=dark]{color-scheme:dark}.theme{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:auto}.theme:hover{background:var(--alt)}.theme .sun,[data-theme=dark] .theme .moon{display:none}[data-theme=dark] .theme .sun{display:block}
+@media(max-width:380px){header .w{gap:4px;padding-inline:max(14px,env(safe-area-inset-left,0px))}header a{font-size:15px}.brand::before{width:22px;height:22px;margin-right:6px}.theme{width:36px;height:36px}}"""
 
 PUBLISHER = {'@type': 'NGO', 'name': 'Благодійна організація «Фонд Карпінських»', 'url': SITE,
              'logo': {'@type': 'ImageObject', 'url': SITE + 'img/logo.png'}}
@@ -279,12 +280,14 @@ def put(page, name, inner):
 def when(d):
     return f' · <time datetime="{esc(d)}">{esc(fmt_date(d))}</time>' if d else ''
 
-def pic(path, cls='ph'):
-    return f'<img class="{cls}" src="img/{esc(path)}" alt="" loading="lazy" decoding="async">'
+def pic(path, cls='ph', first=False):
+    # KF-074: the first news photo is the largest thing on the page, so it must not wait
+    how = 'fetchpriority="high"' if first else 'loading="lazy"'
+    return f'<img class="{cls}" src="img/{esc(path)}" alt="" {how} decoding="async">'
 
 cards = []
 for k, n in enumerate(NEWS):
-    im = f'<span class="img">{pic(n["i"][0])}</span>' if n['i'] else ''
+    im = f'<span class="img">{pic(n["i"][0], first=k == 0)}</span>' if n['i'] else ''
     tag = f'<span class="tag">{esc(n["g"])}{when(n.get("d"))}</span><h2>{esc(n["t"])}</h2><p>{esc(lede(n["s"]))}</p><span class="more">Читати</span>'
     cards.append(f'<a class="post lead" href="news/{n["u"]}.html">{im}<span class="tx">{tag}</span></a>' if k == 0
                  else f'<a class="post" href="news/{n["u"]}.html">{im}{tag}</a>')

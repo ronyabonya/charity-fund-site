@@ -403,6 +403,7 @@ a,button,input,select,textarea,summary{transition:color .25s ease,background-col
 :is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*,.thumbs button):nth-child(n+7){--i:6}
 .pre :is(.post,.alb,.rep,.way,.tile,.steps li,.soc,.dirs li,.pages a,.stats>*){animation-play-state:paused}
 .still{animation:none!important}
+#newsList>.lead{animation:none}
 @keyframes itemIn{from{opacity:0;transform:translateY(22px) scale(.98)}}
 .fx img[loading=lazy]:not(.ok){opacity:0}
 .fx img[loading=lazy]{transition:opacity .6s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
