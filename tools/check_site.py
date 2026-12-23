@@ -6,7 +6,7 @@ Exits with an error if anything is wrong (used by .github/workflows/check.yml).
 import re, json, os, sys, html, glob
 from html.parser import HTMLParser
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html', 'faq.html', 'en.html', 'alumni.html']
+PAGES = ['index.html', 'about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html', 'faq.html', 'alumni.html']
 TEXT = {f: open(f, encoding='utf8').read() for f in PAGES}
 page = '\n'.join(TEXT.values())
 appjs = open('app.js', encoding='utf8').read()
@@ -57,9 +57,9 @@ for f in PAGES:
         if 'type' not in b: issues.append(f'{f}: button without type attribute: {b}')
     # every page shares the same menu
     menu = re.search(r'(?s)<ul class="menu" id="menu">.*?</ul>', TEXT[f])
-    if f not in ('privacy.html', 'en.html'):  # en.html has its own English menu
+    if f != 'privacy.html':
         if not menu: issues.append(f'{f}: no menu')
-        elif re.sub(r' class="on" aria-current="page"', '', menu.group(0)) != re.sub(r' class="on" aria-current="page"', '', re.search(r'(?s)<ul class="menu" id="menu">.*?</ul>', TEXT['index.html']).group(0)):
+        elif re.sub(r' class="on" aria-current="page"|(?<=href=")en/[^"]*', '', menu.group(0)) != re.sub(r' class="on" aria-current="page"|(?<=href=")en/[^"]*', '', re.search(r'(?s)<ul class="menu" id="menu">.*?</ul>', TEXT['index.html']).group(0)):
             issues.append(f'{f}: menu differs from index.html')
 for f, p in parsed.items():
     for t, h in p.hrefs:
@@ -70,6 +70,7 @@ for f, p in parsed.items():
         target, _, frag = h.split('?')[0].partition('#')
         target = target or f
         if target in ('./', '.'): target = 'index.html'
+        if target.endswith('/'): target += 'index.html'
         if not os.path.exists(target): issues.append(f'{f}: link to missing file {h}')
         elif frag and target in IDS and frag not in IDS[target]: issues.append(f'{f}: anchor {h} has no target id')
 p = parsed['index.html']
@@ -133,7 +134,7 @@ for d, _, fs in os.walk('img'):
     for f in fs: allimg.add(os.path.relpath(os.path.join(d, f), 'img').replace(os.sep, '/'))
 # KF-076: logos, page pictures and link previews (img/og) are used by the pages themselves, not by data.js
 used = set(ref) | {'og/news/sources.json'}  # sources.json belongs to tools/make_og.py
-for f in glob.glob('*.html') + glob.glob('news/*.html') + glob.glob('projects/*.html') + ['app.js', 'style.css']:
+for f in glob.glob('*.html') + glob.glob('news/*.html') + glob.glob('projects/*.html') + ['app.js', 'style.css', 'en/index.html']:
     used.update(html.unescape(m) for m in re.findall(r'img/([^"\'()\s?#]+)', open(f, encoding='utf8').read()))
 unused = sorted(allimg - used)
 print('images on disk', len(allimg), 'in albums and news', len(ref), 'unused', len(unused), *unused[:20])
@@ -161,6 +162,34 @@ for page, pat, want in [('news.html', r'<a class="post[^"]*" href="news/', NN),
                         ('gallery.html', r'<a class="alb" href="img/', NA)]:
     got = len(re.findall(pat, open(page, encoding='utf8').read()))
     if got != want: issues.append(f'{page}: {got} items in the HTML, data.js has {want}: run python tools/build_pages.py')
+
+# KF-082: the English site in en/ is complete, up to date and has no Ukrainian texts of the site itself
+sys.path.insert(0, 'tools')
+import build_en
+en = build_en.English()
+en_files = en.build()
+en_site, en_data = en.untranslated()
+for k in en_site: issues.append(f'tools/en.json: no translation for [{en.missing[k]}] {k}')
+print('English pages', len(en.pages), 'news and event texts not translated yet', len(en_data), *(k[:60] for k in en_data[:5]))
+for name, want in en_files.items():
+    if not os.path.exists('en/' + name) or open('en/' + name, encoding='utf8').read() != want:
+        issues.append(f'en/{name} is out of date: run python tools/build_pages.py')
+en_ids = {n: set(re.findall(r'\bid="([^"]+)"', t)) for n, t in en_files.items()}
+for name in en.pages:
+    t = en_files[name]
+    if f'<link rel="alternate" hreflang="en" href="{build_en.SITE}en/{"" if name == "index.html" else name}">' not in t: issues.append(f'en/{name}: no hreflang')
+    refs = [html.unescape(x) for x in re.findall(r'\s(?:href|src)="([^"]*)"', t)]
+    refs += [x.strip().split(' ')[0] for s in re.findall(r'srcset="([^"]*)"', t) for x in s.split(',')]
+    for h in refs:
+        if re.match(r'[a-z]+:', h): continue
+        path, _, frag = h.partition('#')
+        path = path.split('?')[0]
+        target = os.path.normpath(os.path.join('en', os.path.dirname(name), path)).replace(os.sep, '/') if path else 'en/' + name
+        if os.path.isdir(target): target = os.path.normpath(target + '/index.html').replace(os.sep, '/')
+        if not os.path.exists(target): issues.append(f'en/{name}: link to missing file {h}')
+        elif frag and target.startswith('en/') and frag not in en_ids[target[3:]] and not re.match(r'(news|project|album)-\d+$', frag): issues.append(f'en/{name}: anchor {h} has no target id')
+for e in en.kf().get('events', []):
+    if e.get('ics') and not os.path.exists('en/' + e['ics']): issues.append(f'en/{e["ics"]} is missing')
 
 # backlog.json (KF-027): valid JSON, every item complete, ids unique, known priority and status
 try:

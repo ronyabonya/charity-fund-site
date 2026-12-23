@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fond Karpinskykh//Site//UK
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-17-ii-festyval-publichnykh-predstavlen-proiektiv-z-sh@ronyabo
+ nya.github.io
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/Kyiv:20261217T160000
+DTEND;TZID=Europe/Kyiv:20261217T180000
+SUMMARY:2nd festival of AI project presentations
+DESCRIPTION:Scholars of the artificial intelligence course present the pr
+ ojects they worked on throughout the course. These are their ideas\, thei
+ r courage and their first experience of presenting their work to a jury a
+ nd guests. By the way\, the site you are browsing was also created on thi
+ s course. Its author\, scholar Tadei Loik\, will present the project at t
+ his very festival. For: Scholars of the AI course\, guests https://ronyab
+ onya.github.io/charity-fund-site/en/events.html
+URL:https://ronyabonya.github.io/charity-fund-site/en/events.html
+LOCATION:Zoloto Karpat hotel\, event hall\, Stryi
+END:VEVENT
+END:VCALENDAR

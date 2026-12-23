@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fond Karpinskykh//Site//UK
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-20-zustrich-z-volodymyrom-stanchyshynym-dlia-batkiv@ronyabony
+ a.github.io
+DTSTAMP:20261220T000000Z
+DTSTART;TZID=Europe/Kyiv:20261220T150000
+DTEND;TZID=Europe/Kyiv:20261220T180000
+SUMMARY:Meeting with Volodymyr Stanchyshyn for parents
+DESCRIPTION:Volodymyr Stanchyshyn\, a psychologist\, psychotherapist and 
+ writer\, is coming to the foundation’s scholars again. He has met our t
+ eenagers and their parents many times\, and every time these conversation
+ s become special. For: Parents\, adults https://ronyabonya.github.io/char
+ ity-fund-site/en/events.html
+URL:https://ronyabonya.github.io/charity-fund-site/en/events.html
+LOCATION:Zoloto Karpat hotel\, Stryi
+END:VEVENT
+END:VCALENDAR

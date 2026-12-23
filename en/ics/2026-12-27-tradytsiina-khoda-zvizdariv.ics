@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fond Karpinskykh//Site//UK
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-27-tradytsiina-khoda-zvizdariv@ronyabonya.github.io
+DTSTAMP:20261227T000000Z
+DTSTART;TZID=Europe/Kyiv:20261227T140000
+DTEND;TZID=Europe/Kyiv:20261227T160000
+SUMMARY:Traditional procession of star singers
+DESCRIPTION:Meet at St James’s Chapel. The procession goes along Shevch
+ enka Street to Independence Square\, where everyone will sing carols toge
+ ther. https://stryi-rada.gov.ua/news/%d1%83%d1%80%d0%be%d1%87%d0%b8%d1%81
+ %d1%82%d0%b0-%d1%85%d0%be%d0%b4%d0%b0-%d0%b7%d0%b2%d1%96%d0%b7%d0%b4%d0%b
+ 0%d1%80%d1%96%d0%b2-%d1%83-%d1%81%d1%82%d1%80%d0%b8%d1%8e-%d0%b2%d1%96%d0
+ %b4%d0%b1%d1%83/
+URL:https://stryi-rada.gov.ua/news/%d1%83%d1%80%d0%be%d1%87%d0%b8%d1%81%d
+ 1%82%d0%b0-%d1%85%d0%be%d0%b4%d0%b0-%d0%b7%d0%b2%d1%96%d0%b7%d0%b4%d0%b0%
+ d1%80%d1%96%d0%b2-%d1%83-%d1%81%d1%82%d1%80%d0%b8%d1%8e-%d0%b2%d1%96%d0%b
+ 4%d0%b1%d1%83/
+LOCATION:St James’s Chapel\, Stryi
+END:VEVENT
+END:VCALENDAR

@@ -99,7 +99,8 @@ ul.l{padding-left:20px}ul.l li{margin:6px 0}
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:36px}.share b{width:100%;font-size:15px}
 .share a,.share button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.share a:hover,.share button:hover{background:var(--alt)}.copyurl{flex:1 1 260px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
 footer{background:var(--alt);color:var(--mute);font-size:13px}footer .w{padding-block:24px}footer a{color:inherit}:root[data-theme=dark]{color-scheme:dark}.theme{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:auto}.theme:hover{background:var(--alt)}.theme .sun,[data-theme=dark] .theme .moon{display:none}[data-theme=dark] .theme .sun{display:block}
-@media(max-width:380px){header .w{gap:4px;padding-inline:max(14px,env(safe-area-inset-left,0px))}header a{font-size:15px}.brand::before{width:22px;height:22px;margin-right:6px}.theme{width:36px;height:36px}}"""
+@media(max-width:380px){header .w{gap:4px;padding-inline:max(14px,env(safe-area-inset-left,0px))}header a{font-size:15px}.brand::before{width:22px;height:22px;margin-right:6px}.theme{width:36px;height:36px}}
+.lang{min-width:40px;justify-content:center;font-size:14px}@media(max-width:480px){.all{display:none!important}}"""
 
 PUBLISHER = {'@type': 'NGO', 'name': 'Благодійна організація «Фонд Карпінських»', 'url': SITE,
              'logo': {'@type': 'ImageObject', 'url': SITE + 'img/logo.png'}}
@@ -135,6 +136,8 @@ def doc(path, title, desc, image, body, og=None, published=None, ld=()):
 <title>{esc(title)} · Фонд Карпінських</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="uk" href="{url}">
+<link rel="alternate" hreflang="en" href="{SITE}en/{path}">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#d7192d">
 <meta property="og:type" content="article">
@@ -150,7 +153,7 @@ def doc(path, title, desc, image, body, og=None, published=None, ld=()):
 <style>{CSS}</style>
 </head>
 <body>
-<header><div class="w"><a class="brand" href="../">Фонд Карпінських</a><button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="Увімкнути темну тему"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a href="../news.html">Усі новини</a></div></header>
+<header><div class="w"><a class="brand" href="../">Фонд Карпінських</a><button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="Увімкнути темну тему"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="lang" href="../en/{path}" hreflang="en" lang="en" aria-label="English version">EN</a><a class="all" href="../news.html">Усі новини</a></div></header>
 <main><div class="w">
 {body}
 </div></main>
@@ -236,36 +239,41 @@ def ics_fold(line):
     out.append(b.decode('utf8'))
     return '\r\n '.join(out)
 
-(root / 'ics').mkdir(exist_ok=True)
-ics_keep = set()
+def make_ics(events, out, site, who, town):
+    out.mkdir(parents=True, exist_ok=True)
+    keep = set()
+    for e in events:
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', e.get('d', '')):
+            continue
+        name = e['ics'].split('/')[-1]
+        keep.add(name)
+        day = e['d'].replace('-', '')
+        tm = re.findall(r'(\d{1,2})[:.](\d{2})', e.get('time', ''))
+        if tm:
+            h, m = map(int, tm[0])
+            h2, m2 = map(int, tm[1]) if len(tm) > 1 else (min(h + 2, 23), m)
+            when = [f'DTSTART;TZID=Europe/Kyiv:{day}T{h:02d}{m:02d}00', f'DTEND;TZID=Europe/Kyiv:{day}T{h2:02d}{m2:02d}00']
+        else:
+            nxt = (datetime.date.fromisoformat(e['d']) + datetime.timedelta(days=1)).strftime('%Y%m%d')
+            when = [f'DTSTART;VALUE=DATE:{day}', f'DTEND;VALUE=DATE:{nxt}']
+        link = e.get('link', '')
+        link = link if link.startswith('https://') else (site + link if link else site + 'events.html')
+        desc = ' '.join(x for x in (e.get('text', ''), (who + e['audience']) if e.get('audience') else '', link) if x)
+        lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fond Karpinskykh//Site//UK', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+                 'BEGIN:VEVENT', f'UID:{name[:-4]}@ronyabonya.github.io', f'DTSTAMP:{day}T000000Z', *when,
+                 'SUMMARY:' + ics_text(e['title']), 'DESCRIPTION:' + ics_text(desc), 'URL:' + link]
+        if e.get('place'):
+            lines.append('LOCATION:' + ics_text(e['place'] + ('' if e.get('kind') == 'city' else town)))
+        lines += ['END:VEVENT', 'END:VCALENDAR']
+        (out / name).write_bytes(('\r\n'.join(ics_fold(l) for l in lines) + '\r\n').encode('utf8'))
+    for old in out.glob('*.ics'):
+        if old.name not in keep:
+            old.unlink()
+
 for e in data.get('events', []):
-    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', e.get('d', '')):
-        continue
-    name = f"{e['d']}-{slugify(e['title'], set())[:50].strip('-')}.ics"
-    e['ics'] = 'ics/' + name
-    ics_keep.add(name)
-    day = e['d'].replace('-', '')
-    tm = re.findall(r'(\d{1,2})[:.](\d{2})', e.get('time', ''))
-    if tm:
-        h, m = map(int, tm[0])
-        h2, m2 = map(int, tm[1]) if len(tm) > 1 else (min(h + 2, 23), m)
-        when = [f'DTSTART;TZID=Europe/Kyiv:{day}T{h:02d}{m:02d}00', f'DTEND;TZID=Europe/Kyiv:{day}T{h2:02d}{m2:02d}00']
-    else:
-        nxt = (datetime.date.fromisoformat(e['d']) + datetime.timedelta(days=1)).strftime('%Y%m%d')
-        when = [f'DTSTART;VALUE=DATE:{day}', f'DTEND;VALUE=DATE:{nxt}']
-    link = e.get('link', '')
-    link = link if link.startswith('https://') else (SITE + link if link else SITE + 'events.html')
-    desc = ' '.join(x for x in (e.get('text', ''), ('Для кого: ' + e['audience']) if e.get('audience') else '', link) if x)
-    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fond Karpinskykh//Site//UK', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-             'BEGIN:VEVENT', f'UID:{name[:-4]}@ronyabonya.github.io', f'DTSTAMP:{day}T000000Z', *when,
-             'SUMMARY:' + ics_text(e['title']), 'DESCRIPTION:' + ics_text(desc), 'URL:' + link]
-    if e.get('place'):
-        lines.append('LOCATION:' + ics_text(e['place'] + ('' if e.get('kind') == 'city' else ', Стрий')))
-    lines += ['END:VEVENT', 'END:VCALENDAR']
-    (root / 'ics' / name).write_bytes(('\r\n'.join(ics_fold(l) for l in lines) + '\r\n').encode('utf8'))
-for old in (root / 'ics').glob('*.ics'):
-    if old.name not in ics_keep:
-        old.unlink()
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', e.get('d', '')):
+        e['ics'] = f"ics/{e['d']}-{slugify(e['title'], set())[:50].strip('-')}.ics"
+make_ics(data.get('events', []), root / 'ics', SITE, 'Для кого: ', ', Стрий')
 data_path.write_text('window.KF=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n',
                      encoding='utf8', newline='\n')
 
@@ -315,7 +323,7 @@ revs = [f'<figure class="rv"><figcaption><img src="img/{esc(r["ph"])}" alt="{esc
 put('index.html', 'reviews', ''.join(revs))
 
 MAIN_PAGES = ['about.html', 'projects.html', 'news.html', 'gallery.html', 'reports.html', 'join.html', 'contacts.html', 'events.html', 'privacy.html']
-EXTRA_PAGES = [f for f in ('faq.html', 'alumni.html', 'apply.html', 'en.html') if (root / f).exists()]
+EXTRA_PAGES = [f for f in ('faq.html', 'alumni.html', 'apply.html') if (root / f).exists()]
 full = lambda d: d if d and re.fullmatch(r'\d{4}-\d{2}-\d{2}', d) else None
 newest = max((full(n.get('d')) for n in NEWS if full(n.get('d'))), default=None)
 # KF-057: <lastmod> only where the date is known; it must not change from build to build (CI compares)
@@ -323,6 +331,7 @@ lastmod = {SITE: newest, SITE + 'news.html': newest}
 for n in NEWS:
     lastmod[SITE + f'news/{n["u"]}.html'] = full(n.get('d'))
 urls = [SITE] + [SITE + f for f in MAIN_PAGES + EXTRA_PAGES] + [SITE + rel for rel in pages]
+urls += [SITE + 'en/' + u[len(SITE):] for u in urls if not u.endswith('apply.html')]  # KF-082
 (root / 'sitemap.xml').write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{esc(u)}</loc>' + (f'<lastmod>{lastmod[u]}</lastmod>' if lastmod.get(u) else '') + '</url>\n'
@@ -350,8 +359,8 @@ items = ''.join(
 proj_lines = ''.join(f'- [{p["t"]}]({SITE}projects/{slug}.html): {lede(" ".join(p["body"]), 140)}\n' for p, slug in zip(projects, pslugs))
 news_lines = ''.join(f'- [{n["t"]}]({SITE}news/{n["u"]}.html)' + (f' ({n["d"]})' if n.get('d') else '') + '\n' for n in NEWS[:10])
 extra = ''.join(f'- [{t}]({SITE}{f})\n' for f, t in (('faq.html', 'Питання і відповіді'), ('alumni.html', 'Випускники'),
-                                                     ('apply.html', 'Заявка на стипендію'), ('en.html', 'About the foundation in English'))
-                if f in EXTRA_PAGES)
+                                                     ('apply.html', 'Заявка на стипендію'), ('en/', 'The whole site in English'))
+                if f in EXTRA_PAGES or f == 'en/')
 (root / 'llms.txt').write_text(f"""# Фонд Карпінських
 
 > Благодійна організація «Фонд Карпінських» зі Стрия (Львівська область), працює з 2017 року. Головна програма «Моя перша стипендія» підтримує дев'ятикласників Стрия та Стрийської ОТГ: навчання ораторського мистецтва, англійської, роботи зі штучним інтелектом, фестивалі публічних виступів і стипендія наприкінці курсу. Фонд також підтримує УКУ, військових, лікарні, освітні й культурні проєкти міста.
@@ -372,5 +381,10 @@ extra = ''.join(f'- [{t}]({SITE}{f})\n' for f, t in (('faq.html', 'Питанн�
 ## Контакти
 - [Контакти]({SITE}contacts.html): karpinskyy.fund@gmail.com, Стрий
 """, encoding='utf8', newline='\n')
+
+# KF-082: the English site is made from the finished Ukrainian pages
+import build_en
+en = build_en.write()
+make_ics(en.kf().get('events', []), root / 'en' / 'ics', SITE + 'en/', 'For: ', ', Stryi')
 
 print(len(pages), 'pages,', len(urls), 'URLs in sitemap')

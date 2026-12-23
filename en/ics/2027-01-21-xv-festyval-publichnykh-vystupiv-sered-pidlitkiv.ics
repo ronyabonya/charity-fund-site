@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Fond Karpinskykh//Site//UK
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-01-21-xv-festyval-publichnykh-vystupiv-sered-pidlitkiv@ronyabony
+ a.github.io
+DTSTAMP:20270121T000000Z
+DTSTART;TZID=Europe/Kyiv:20270121T160000
+DTEND;TZID=Europe/Kyiv:20270121T180000
+SUMMARY:15th public speaking festival for teenagers
+DESCRIPTION:Scholars of intake XIX step onto the big stage with their own
+  speeches for the first time. Behind them are a public speaking course\, 
+ nerves\, the support of trainers and a lot of work on themselves. This is
+  already the foundation’s fifteenth such festival. For: Scholars of int
+ ake XIX\, guests https://ronyabonya.github.io/charity-fund-site/en/projec
+ ts/festyval-oratorskoho-mystetstva.html
+URL:https://ronyabonya.github.io/charity-fund-site/en/projects/festyval-o
+ ratorskoho-mystetstva.html
+LOCATION:Zoloto Karpat hotel\, event hall\, Stryi
+END:VEVENT
+END:VCALENDAR
